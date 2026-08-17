@@ -1,35 +1,26 @@
-import { Injectable, Signal, computed } from '@angular/core';
-import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { Observable, map } from 'rxjs';
+import { Service, Signal, inject, computed } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { BREAKPOINTS, Screen } from '../constants/screen';
+import { map } from 'rxjs';
+import { Screen } from '../constants/screen/screen.enum';
+import { BREAKPOINTS } from '../constants/screen/breakpoints';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class ScreenService {
 
-  width: Signal<Screen>;
-  isMobile: Signal<boolean>;
-  isTablet: Signal<boolean>;
-  isDesktop: Signal<boolean>;
+  private observer = inject(BreakpointObserver);
 
-  constructor(private observer: BreakpointObserver) {
-    const width: Observable<Screen> = this.observer.observe(Object.values(BREAKPOINTS)).pipe(
-      map(breakpointState => this.getScreenState(breakpointState))
-    );
-    this.width = toSignal(width, { requireSync: true });
-    this.isMobile = computed<boolean>(() => this.width() === Screen.mobile);
-    this.isTablet = computed<boolean>(() => this.width() === Screen.tablet);
-    this.isDesktop = computed<boolean>(() => 
-      this.width() !== Screen.mobile && this.width() !== Screen.tablet
-    );
-  }
+  isMobile = this.observe(BREAKPOINTS[Screen.mobile]);
+  isTablet = this.observe(BREAKPOINTS[Screen.tablet]);
+  isDesktopSmall = this.observe(BREAKPOINTS[Screen.desktopSmall]);
+  isDesktopNormal = this.observe(BREAKPOINTS[Screen.desktopNormal]);
+  isDesktop = computed(() => !this.isMobile() && !this.isTablet());
 
-  private getScreenState(state: BreakpointState): Screen {
-    return Number(
-      Object.entries(BREAKPOINTS).find(([_, value]) => state.breakpoints[value])![0]
-    ) as Screen;
+  private observe(feature: string): Signal<boolean> {
+    return toSignal(
+      this.observer.observe(feature).pipe(map(state => state.matches)),
+      { requireSync: true }
+    );
   }
 
 }

@@ -1,16 +1,16 @@
 import { TimelineDirection } from '../constants/timeline-structure/timeline-direction.enum';
-import { TimelineDivision } from './timeline-division.interface';
+import { TimelineDivisionBase } from './timeline-division-base.interface';
 
-export interface TimelineBlock extends TimelineDivision {
+export interface TimelineBlock extends TimelineDivisionBase {
   id: string;
-  ancestors: TimelineBlock[];
+  typeId: string;
+  typeName: string;
   boundary: {
     start: string;
     end: string;
-  }
+  };
   duration: Record<TimelineDirection, string[]>;
-  isCollapsed: boolean;
-  isSidePanelBlockCollapsed: boolean;
-  isSummaryCollapsed: boolean;
+  hasImage: boolean;
+  ancestors: TimelineBlock[];
   subBlocks: TimelineBlock[];
 }

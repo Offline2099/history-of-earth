@@ -1,20 +1,20 @@
 @for (block of group(); track block.id) {
-  <div 
-    class="side-panel-block type-{{TypeName[block.type] | lowercase}} background-{{block.id}}"
+  <div
+    class="side-panel-block type-{{ block.typeId }} background-{{ block.id }}"
     [ngClass]="{
-      'collapsed': block.isSidePanelBlockCollapsed,
+      'collapsed': isCollapsed()[block.id],
       'no-subdivisions': block.subBlocks.length === 0
-    }">
-
+    }"
+  >
     <div class="side-panel-division">
-      
+
       <!-- Division Link -->
       <div class="division-link" (click)="navigateToBlock(block)">
-        <div class="division-name">{{block.name}} {{TypeName[block.type]}}</div>
-        @if (!isMobile() && !(block.isSidePanelBlockCollapsed && block.type !== DivisionType.eon)) {
+        <div class="division-name">{{ block.name }} {{ block.typeName }}</div>
+        @if (!isMobile() && (!isCollapsed()[block.id] || block.type === DivisionType.eon)) {
           <div class="division-duration">
             @for (text of block.duration[direction()]; track $index) {
-              <span>{{text}} </span>
+              <span>{{ text }} </span>
             }
           </div>
         }
@@ -22,27 +22,29 @@
 
       <!-- Expand/Collapse Button -->
       @if (block.subBlocks.length) {
-        <button type="button" class="subdivisions-button" (click)="toggleSidePanelBlock(block)">
-          @if (block.isSidePanelBlockCollapsed) {
+        <button type="button" class="subdivisions-button" (click)="toggleBlock(block.id)">
+          @if (!isCollapsed()[block.id]) {
             <span class="subdivisions-button-triangle">&#9660;</span>
           } @else {
             <span class="subdivisions-button-triangle">&#9650;</span>
           }
         </button>
-      } 
-
+      }
     </div>
 
     <!-- Subdivisions -->
-    @if (block.subBlocks.length && !block.isSidePanelBlockCollapsed) {
+    @if (block.subBlocks.length && !isCollapsed()[block.id]) {
       <div class="subdivisions-container">
         @if (!isMobile()) {
           <div class="vertical-line"></div>
         }
-        <app-panel-block-group [group]="block.subBlocks" [direction]="direction()" [(isPanelOpen)]="isPanelOpen" />
+        <app-panel-block-group
+          [group]="block.subBlocks"
+          [direction]="direction()"
+          [(isPanelOpen)]="isPanelOpen"
+        />
       </div>
     }
 
   </div>
 }
-

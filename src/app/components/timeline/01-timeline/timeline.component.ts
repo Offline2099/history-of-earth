@@ -1,18 +1,12 @@
-import { Component, Signal, input, model } from '@angular/core';
+import { Component, inject, input, model, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { timer } from 'rxjs';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { DivisionGroupComponent } from '../02-division-group/division-group.component';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
 import { ScreenService } from '../../../services/screen.service';
 
-interface DirectionControlButton {
-  id: TimelineDirection;
-  text: string;
-}
-
-const BUTTONS: DirectionControlButton[] = [
+const DIRECTION_BUTTONS = [
   {
     id: TimelineDirection.chronological,
     text: 'Chronological'
@@ -32,23 +26,26 @@ const BUTTONS: DirectionControlButton[] = [
 export class TimelineComponent {
 
   readonly TimelineDirection = TimelineDirection;
-  readonly BUTTONS = BUTTONS;  
+  readonly DIRECTION_BUTTONS = DIRECTION_BUTTONS;
+
+  private screenService = inject(ScreenService);
 
   timeline = input.required<TimelineBlock[]>();
   direction = model.required<TimelineDirection>();
 
-  isDesktop: Signal<boolean>;
-  isFadingIn: boolean = true;
-
-  constructor(private screen: ScreenService) {
-    this.isDesktop = this.screen.isDesktop;
-  }
+  isDesktop = this.screenService.isDesktop;
+  isAnimated = signal(true);
+  frameId: number | null = null;
 
   setDirection(direction: TimelineDirection): void {
     if (this.direction() === direction) return;
-    this.direction.set(direction);
-    this.isFadingIn = false;
-    timer(0).subscribe(() => this.isFadingIn = true);
+    if (this.frameId !== null) cancelAnimationFrame(this.frameId);
+    this.isAnimated.set(false);
+    this.frameId = requestAnimationFrame(() => {
+      this.direction.set(direction);
+      this.isAnimated.set(true);
+      this.frameId = null;
+    });
   }
 
 }

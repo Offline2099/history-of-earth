@@ -4,29 +4,25 @@
 <!-- Intro Text -->
 <div class="intro">
   @for (paragraph of INTRO_TEXT; track $index) {
-    <p>{{paragraph}}</p>
+    <p>{{ paragraph }}</p>
   }
 </div>
 
 <!-- Timeline -->
-<app-timeline [timeline]="eons" [(direction)]="direction" />
+<app-timeline [timeline]="timeline" [(direction)]="direction" />
 
 <!-- Side Panel -->
-<app-side-panel [timeline]="eons" [direction]="direction()" />
+<app-side-panel [timeline]="timeline" [direction]="direction" />
 
 <!-- Footer -->
 <footer>
   <div class="column">
-  <div class="column-header">Notes</div>
+    <div class="column-header">Notes</div>
     <ul>
       @for (note of FOOTER_NOTES; track $index) {
-        <li>{{note}}</li>
+        <li>{{ note }}</li>
       }
     </ul>
   </div>
-  <img
-    class="image-decorative"
-    src="./img/footer/dinosaur-skeleton-decorative.webp"
-    alt=""
-  />
+  <img class="image-decorative" src="img/footer/dinosaur-skeleton-decorative.webp" alt="" />
 </footer>

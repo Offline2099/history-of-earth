@@ -1,5 +1,5 @@
 <!-- Text Content -->
-<ng-container>{{point().text}}</ng-container>
+<ng-container>{{ point().text }}</ng-container>
 
 <!-- Tooltip (Desktop) -->
 @if (isDesktop() && block() && isHovered()) {
@@ -7,23 +7,23 @@
     <app-time-scale
       [direction]="direction()"
       [isInsideTooltip]="true"
-      [timeMarkerStart]="start()"
-      [timeMarkerEnd]="end()"
+      [timeMarkerStart]="markerStart()"
+      [timeMarkerLength]="markerLength()"
     />
     @for (ancestor of block()!.ancestors; track ancestor.id) {
-      @if (!(point().end && !isMarkerWithinParent() && $last)) {
+      @if (!(markerLength() && !isMarkerWithinParent() && $last)) {
         <div
-          class="trapezoid background-{{ancestor.id}}"
-          [ngStyle]="{'clip-path': clipPaths()[ancestor.id]}">
-        </div>
+          class="trapezoid background-{{ ancestor.id }}"
+          [ngStyle]="{ 'clip-path': clipPaths()[ancestor.id] }"
+        ></div>
         <app-time-scale
           [direction]="direction()"
           [block]="ancestor"
           [isInsideTooltip]="true"
-          [timeMarkerStart]="start()"
-          [timeMarkerEnd]="end()"
+          [timeMarkerStart]="markerStart()"
+          [timeMarkerLength]="markerLength()"
         />
-      }      
+      }
     }
   </div>
 }

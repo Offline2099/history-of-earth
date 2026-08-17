@@ -1,33 +1,29 @@
-<!-- Header (Tablet & Mobile) -->
+<!-- Header (Mobile & Tablet) -->
 @if (!isDesktop()) {
-  <div class="description-header" (click)="toggleSummary(block())">
-    <span>{{TypeName[block().type]}} Summary</span>
+  <div class="description-header" (click)="toggleDescription()">
+    <span>{{ block().typeName }} Summary</span>
     <span class="triangle">&#9650;</span>
   </div>
 }
 
 <!-- List -->
-@if (!isCollapsed || isDesktop()) {
+@if (description() && !isDescriptionCollapsed()) {
   <ul>
     @for (part of description(); track $index) {
       <li>
-        @if (part.category !== DescriptionPartCategory.general) {
-          <span class="badge">{{CategoryName[part.category]}}</span>
+        @if (part.category !== Category.general) {
+          <span class="badge">{{ CATEGORY[part.category] }}</span>
         }
         @for (element of part.elements; track $index) {
           @if (typeof element === 'string') {
-            <ng-container>{{element}}</ng-container>
+            <ng-container>{{ element }}</ng-container>
           } @else {
             @switch (element.type) {
-              @case (DescriptionElementType.emphasis) {
-                <strong>{{element.text}}</strong>
+              @case (ElementType.emphasis) {
+                <strong>{{ element.text }}</strong>
               }
-              @case (DescriptionElementType.time) {
-                <span
-                  app-time-point
-                  [direction]="direction()"
-                  [point]="element">
-                </span>
+              @case (ElementType.time) {
+                <span app-time-point [direction]="direction()" [point]="element"></span>
               }
             }
           }
@@ -36,4 +32,3 @@
     }
   </ul>
 }
-

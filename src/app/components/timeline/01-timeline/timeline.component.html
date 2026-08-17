@@ -1,12 +1,13 @@
 <!-- Controls -->
 <div class="controls">
-  <div class="label">Timeline Direction: </div>
-  @for (button of BUTTONS; track button.id) {
+  <div class="label">Timeline Direction:</div>
+  @for (button of DIRECTION_BUTTONS; track button.id) {
     <button
-      type="button" 
-      [ngClass]="{'selected': button.id === direction()}"
-      (click)="setDirection(button.id)">
-      <div>{{button.text}}</div>
+      type="button"
+      [class.selected]="button.id === direction()"
+      (click)="setDirection(button.id)"
+    >
+      <div>{{ button.text }}</div>
       <div class="underline"></div>
     </button>
   }
@@ -17,10 +18,11 @@
   class="timeline-wrapper"
   [ngClass]="{
     'reversed': direction() === TimelineDirection.inverse,
-    'fading-in': isFadingIn
-  }">
+    'fading-in': isAnimated()
+  }"
+>
   <div class="image-wrapper">
-    <img src="./img/timeline/timeline-start.webp" alt="">
+    <img src="img/timeline/timeline-start.webp" alt="" />
   </div>
   @if (isDesktop()) {
     <app-time-scale [direction]="direction()" />
@@ -30,6 +32,6 @@
     <app-time-scale [direction]="direction()" />
   }
   <div class="image-wrapper">
-    <img src="./img/timeline/timeline-end.webp" alt="">
+    <img src="img/timeline/timeline-end.webp" alt="" />
   </div>
 </div>

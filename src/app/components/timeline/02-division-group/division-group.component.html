@@ -3,76 +3,81 @@
   <!-- Timeline Division Start Time -->
   @if (
     block.type === DivisionType.eon
-      ? direction() === TimelineDirection.chronological || $first
-      : direction() === TimelineDirection.chronological && !$first
+      ? direction() === Direction.chronological || $first
+      : direction() === Direction.chronological && !$first
   ) {
-    <ng-template [ngTemplateOutlet]="boundary" [ngTemplateOutletContext]="{text: block.boundary.start}" />
+    <ng-template
+      [ngTemplateOutlet]="boundary"
+      [ngTemplateOutletContext]="{ text: block.boundary.start }"
+    />
   }
-  
+
   <!-- Timeline Division Container -->
   <div
     [id]="block.id"
-    class="division-container type-{{TypeName[block.type] | lowercase}} background-{{block.id}}"
-    [ngClass]="{'collapsed': block.isCollapsed}">
+    class="division-container type-{{ block.typeId }} background-{{ block.id }}"
+    [class.collapsed]="isCollapsed()[block.id]"
+  >
 
     <!-- Timeline Division Header -->
-    @if (block.type !== DivisionType.eon && (isDesktop() || block.isCollapsed)) {
+    @if (block.type !== DivisionType.eon && (isDesktop() || isCollapsed()[block.id])) {
       <div class="division-header">
-        <div class="division-header-overlay" (click)="toggleBlock(block)"></div>
+        <div class="division-header-overlay" (click)="toggleBlock(block.id)"></div>
         @if (isDesktop()) {
           @for (ancestor of block.ancestors; track ancestor.id) {
             <span class="division-ancestor" (click)="$event.stopPropagation()">
               <span class="division-ancestor-title" (click)="navigateToBlock(ancestor)">
-                <ng-container>{{ancestor.name}} {{TypeName[ancestor.type]}}</ng-container>
+                <ng-container>{{ ancestor.name }} {{ ancestor.typeName }}</ng-container>
               </span>
             </span>
           }
         }
-        <span class="division-title">
-          {{block.name}} {{TypeName[block.type]}}
-        </span>
+        <span class="division-title"> {{ block.name }} {{ block.typeName }} </span>
       </div>
     }
 
-    @if (!block.isCollapsed) {
+    <!-- Timeline Division Data -->
+    @if (!isCollapsed()[block.id]) {
       <div class="division-data">
 
+        <!-- Timeline Division Card (Name, Duration, Image) -->
         <div class="division-card">
-
-          <!-- Timeline Division Name and Duration -->
           <div class="division-properties">
-
             @if (!isMobile() && block.hasImage) {
-              <ng-template [ngTemplateOutlet]="collapseButton" [ngTemplateOutletContext]="{block}" />
+              <ng-template
+                [ngTemplateOutlet]="collapseButton"
+                [ngTemplateOutletContext]="{ block }"
+              />
             }
-
             <div class="division-name">
-              <span>{{block.name}} {{TypeName[block.type]}}</span>
+              <span>{{ block.name }} {{ block.typeName }}</span>
               @if (isMobile() || !block.hasImage) {
-                <ng-template [ngTemplateOutlet]="collapseButton" [ngTemplateOutletContext]="{block}" />
+                <ng-template
+                  [ngTemplateOutlet]="collapseButton"
+                  [ngTemplateOutletContext]="{ block }"
+                />
               }
             </div>
-
             <div class="division-duration">
               @for (line of block.duration[direction()]; track $index) {
-                <div>{{line}}</div>
+                <div>{{ line }}</div>
               }
             </div>
-
           </div>
-          
-          <!-- Timeline Division Image -->
           @if (block.hasImage) {
             <div class="division-image-container">
-              <img src="./img/divisions/{{TypeName[block.type] | lowercase}}/{{block.id}}.webp" [alt]="block.name" />
+              <img src="img/divisions/{{ block.typeId }}/{{ block.id }}.webp" [alt]="block.name" />
             </div>
           }
-
         </div>
 
         <!-- Timeline Division Description -->
-        @if (descriptions()![block.id]; as description) {
-          <app-description [direction]="direction()" [block]="block" [description]="description" />
+        @if (descriptions()) {
+          <app-description
+            [block]="block"
+            [direction]="direction()"
+            [description]="descriptions()![block.id]"
+          />
         }
 
       </div>
@@ -91,37 +96,42 @@
           <app-division-group [group]="block.subBlocks" [direction]="direction()" />
         </div>
       }
+
     }
-    
+
   </div>
 
   <!-- Timeline Division End Time -->
   @if (
     block.type === DivisionType.eon
-      ? direction() === TimelineDirection.inverse || $last
-      : direction() === TimelineDirection.inverse && !$last
+      ? direction() === Direction.inverse || $last
+      : direction() === Direction.inverse && !$last
   ) {
-    <ng-template [ngTemplateOutlet]="boundary" [ngTemplateOutletContext]="{text: block.boundary.end}" />
+    <ng-template
+      [ngTemplateOutlet]="boundary"
+      [ngTemplateOutletContext]="{ text: block.boundary.end }"
+    />
   }
 }
 
-<!-- Timeline Division Boundary (Start or End Time) Template -->
+<!-- Template: Timeline Division Boundary (Start or End Time) -->
 <ng-template #boundary let-text="text">
   <div class="boundary">
     <div class="boundary-line"></div>
-    <div class="boundary-value">{{text}}</div>
+    <div class="boundary-value">{{ text }}</div>
     <div class="boundary-line"></div>
   </div>
 </ng-template>
 
-<!-- Collapse Button Template -->
+<!-- Template: Collapse Button -->
 <ng-template #collapseButton let-block="block">
   @if (block.type !== DivisionType.eon && !isDesktop()) {
-    <button 
+    <button
       type="button"
       class="division-collapse-button"
-      [ngClass]="{'button-above': block.hasImage && !isMobile()}"
-      (click)="toggleBlock(block)">
+      [class.button-above]="block.hasImage && !isMobile()"
+      (click)="toggleBlock(block.id)"
+    >
       <ng-container>&#9650;</ng-container>
     </button>
   }

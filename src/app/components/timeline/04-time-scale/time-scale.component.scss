@@ -254,7 +254,7 @@ $marker-color: color.adjust($border-accent-dark, $lightness: 25%);
     transform: scale(1);
     opacity: 1;
   }
-  100% {
+  40%, 100% {
     transform: scale(5);
     opacity: 0;
   }
@@ -262,14 +262,10 @@ $marker-color: color.adjust($border-accent-dark, $lightness: 25%);
 
 @keyframes interval-wave {
   0% {
-    width: 100%;
-    left: 0;
     transform: scaleY(1);
     opacity: 1;
   }
-  100% {
-    width: calc(100% + 50px);
-    left: -25px;
+  40%, 100% {
     transform: scaleY(6);
     opacity: 0;
   }

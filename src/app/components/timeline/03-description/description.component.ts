@@ -1,42 +1,45 @@
-import { Component, HostBinding, Signal, input } from '@angular/core';
+import { Component, inject, input, linkedSignal } from '@angular/core';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
-import { DIVISION_TYPE } from '../../../constants/timeline-structure/division-type';
-import { CATEGORY_NAME, DescriptionPartCategory } from '../../../constants/description-structure/description-part-category';
+import { DivisionType } from '../../../constants/timeline-structure/division-type.enum.';
+import { DescriptionPartCategory } from '../../../constants/description-structure/description-part-category.enum';
+import { DESCRIPTION_PART_CATEGORY_NAME } from '../../../constants/description-structure/description-part-category-name';
 import { DescriptionElementType } from '../../../constants/description-structure/description-element-type.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
-import { Description } from '../../../types/description';
+import { Description } from '../../../types/description.types';
 import { TimePointComponent } from '../05-time-point/time-point.component';
 import { ScreenService } from '../../../services/screen.service';
 
 @Component({
   selector: 'app-description',
+  host: { '[class.collapsed]': 'isDescriptionCollapsed()' },
   imports: [TimePointComponent],
   templateUrl: './description.component.html',
-  styleUrl: './description.component.scss',
+  styleUrl: './description.component.scss'
 })
 export class DescriptionComponent {
 
-  @HostBinding('class.collapsed') get isCollapsed(): boolean {
-    return this.block().isSummaryCollapsed && !this.isDesktop();
-  }
+  readonly Category = DescriptionPartCategory;
+  readonly CATEGORY = DESCRIPTION_PART_CATEGORY_NAME;
+  readonly ElementType = DescriptionElementType;
 
-  readonly TypeName = DIVISION_TYPE;
-  readonly DescriptionPartCategory = DescriptionPartCategory;
-  readonly CategoryName = CATEGORY_NAME;
-  readonly DescriptionElementType = DescriptionElementType;
+  private screenService = inject(ScreenService);
 
-  direction = input.required<TimelineDirection>();
   block = input.required<TimelineBlock>();
-  description = input.required<Description>();
+  direction = input.required<TimelineDirection>();
+  description = input.required<Description | null>();
 
-  isDesktop: Signal<boolean>;
+  isDesktop = this.screenService.isDesktop;
 
-  constructor(private screen: ScreenService) {
-    this.isDesktop = this.screen.isDesktop;
+  isDescriptionCollapsed = linkedSignal(() =>
+    this.shouldDescriptionAppearCollapsed(this.block(), this.isDesktop())
+  );
+
+  shouldDescriptionAppearCollapsed(block: TimelineBlock, isDesktop: boolean): boolean {
+    return !isDesktop && block.type !== DivisionType.eon && block.subBlocks.length > 0;
   }
 
-  toggleSummary(block: TimelineBlock): void {
-    block.isSummaryCollapsed = !block.isSummaryCollapsed;
+  toggleDescription(): void {
+    this.isDescriptionCollapsed.update(value => !value);
   }
 
 }

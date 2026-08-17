@@ -1,4 +1,4 @@
-import { DescriptionPartCategory } from '../constants/description-structure/description-part-category';
+import { DescriptionPartCategory } from '../constants/description-structure/description-part-category.enum';
 import { DescriptionElementType } from '../constants/description-structure/description-element-type.enum';
 
 export interface DescriptionPart {

@@ -1,70 +1,47 @@
-import { Injectable, Signal, WritableSignal, signal } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, tap, catchError, finalize, first } from 'rxjs';
-import { DIVISION_TYPE, DivisionType } from '../constants/timeline-structure/division-type';
-import { DescriptionList } from '../types/description';
+import { Observable, of, map, catchError } from 'rxjs';
+import { DivisionType } from '../constants/timeline-structure/division-type.enum.';
+import { DIVISION_TYPE_NAME } from '../constants/timeline-structure/division-type-name';
+import { DescriptionList } from '../types/description.types';
 
-const DATA_URL_BASE: string = 'data/';
+const DATA_URL_BASE = 'data';
 
-interface DescriptionListData {
-  isRequested: boolean;
-  isFetched: boolean;
-  data: WritableSignal<DescriptionList | null>;
-}
-type Descriptions = Record<DivisionType, DescriptionListData>;
+type Descriptions = Record<DivisionType, Observable<DescriptionList | null> | null>;
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class DescriptionService {
 
-  private descriptions: Descriptions;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {
-    this.descriptions = this.constructDataObject();
+  private descriptions = this.constructDescriptionDataObject();
+
+  getDescriptions(type: DivisionType): Observable<DescriptionList | null> {
+    if (this.descriptions[type] === null) this.descriptions[type] = this.fetchDescriptions(type);
+    return this.descriptions[type];
   }
 
-  private constructDataObject(): Descriptions {
-    const types: DivisionType[] = Object.values(DivisionType)
-      .filter(value => typeof value === 'number');
-    return types.reduce((acc, type) => {
-      if (!acc[type]) acc[type] = {
-        isRequested: false,
-        isFetched: false,
-        data: signal(null)
-      }
-      return acc;
-    }, {} as Descriptions);
+  isEssentialDataFetched(): Observable<boolean> {
+    return this.descriptions[DivisionType.eon]!.pipe(map(data => data !== null));
   }
 
-  private dataURL(type: DivisionType): string {
-    return `${DATA_URL_BASE}${DIVISION_TYPE[type].toLowerCase()}s.json`;
+  private constructDescriptionDataObject(): Descriptions {
+    return Object.values(DivisionType)
+      .filter(value => typeof value === 'number')
+      .reduce((acc, type) => {
+        acc[type] = type === DivisionType.eon ? this.fetchDescriptions(type) : null;
+        return acc;
+      }, {} as Descriptions);
   }
 
-  fetchDescriptions(type: DivisionType): Observable<DescriptionList | null> {
-    if (this.descriptions[type].isFetched || this.descriptions[type].isRequested)
-      return of(null);
-    this.descriptions[type].isRequested = true;
-    return this.http.get<DescriptionList>(this.dataURL(type)).pipe(
-      tap(result => {
-        if (result) {
-          this.descriptions[type].isFetched = true;
-          this.descriptions[type].data.set(result);
-        }
-      }),
+  private fetchDescriptions(type: DivisionType): Observable<DescriptionList | null> {
+    const url = `${DATA_URL_BASE}/${DIVISION_TYPE_NAME[type].toLowerCase()}s.json`;
+    return this.http.get<DescriptionList | null>(url).pipe(
       catchError(error => {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching data: ', error);
         return of(null);
-      }),
-      finalize(() => {
-        this.descriptions[type].isRequested = false;
       })
     );
-  }
-
-  getDescriptions(type: DivisionType): Signal<DescriptionList | null> {
-    this.fetchDescriptions(type).pipe(first()).subscribe();
-    return this.descriptions[type].data;
   }
 
 }

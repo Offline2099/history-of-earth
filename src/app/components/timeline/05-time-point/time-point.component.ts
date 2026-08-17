@@ -1,145 +1,116 @@
 import {
-  Component, HostListener, Signal, signal, input, computed,
-  viewChild, ElementRef, Renderer2
+  Component, Injector, inject, runInInjectionContext, afterNextRender,
+  ElementRef, viewChild, signal, input, computed
 } from '@angular/core';
 import { NgStyle } from '@angular/common';
-import { timer } from 'rxjs';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
-import { DescriptionElement } from '../../../types/description';
+import { DescriptionElement } from '../../../types/description.types';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
 import { TimelineService } from '../../../services/timeline.service';
 import { ScreenService } from '../../../services/screen.service';
-
-const TOOLTIP_DELAY: number =  100;
-const TOOLTIP_ID: string = 'tooltip';
+import { TooltipService } from '../../../services/tooltip.service';
 
 @Component({
   selector: '[app-time-point]',
+  host: {
+    '(mouseenter)': 'onMouseEnter()',
+    '(mouseleave)': 'onMouseLeave()',
+    '(window:scroll)': 'onScroll()'
+  },
   imports: [NgStyle, TimeScaleComponent],
   templateUrl: './time-point.component.html',
-  styleUrl: './time-point.component.scss',
+  styleUrl: './time-point.component.scss'
 })
 export class TimePointComponent {
 
-  @HostListener('mouseenter') onMouseEnter() {
-    if (!this.isDesktop()) return;
-    this.isHovered.set(true);
-    timer(TOOLTIP_DELAY).subscribe(() => this.showTooltip());
-  }
-  @HostListener('mouseleave') onMouseLeave() {
-    if (!this.isDesktop()) return;
-    this.isHovered.set(false);
-    this.destroyTooltipCopy();
-  }
-  @HostListener('window:scroll') onScroll() {
-    if (!this.isDesktop()) return;
-    this.isHovered.set(false);
-    this.destroyTooltipCopy();
-  }
+  private injector = inject(Injector);
+  private element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private timelineService = inject(TimelineService);
+  private screenService = inject(ScreenService);
+  private tooltipService = inject(TooltipService);
 
-  tooltip = viewChild<ElementRef>('tooltip');
+  tooltip = viewChild<ElementRef<HTMLElement>>('tooltip');
 
   direction = input.required<TimelineDirection>();
   point = input.required<DescriptionElement>();
 
-  block = computed<TimelineBlock | undefined>(() => this.timelineBlockForPoint(this.point().start));
-  isMarkerWithinParent = computed<boolean>(() => 
-    !this.markerSpansOutsideParent(this.block(), this.point().end)
+  isDesktop = this.screenService.isDesktop;
+  isHovered = signal(false);
+
+  block = computed(() => this.timelineBlockForPoint(this.point()));
+
+  markerStart = computed(() => this.timeMarkerStart(this.point()));
+  markerLength = computed(() => this.timeMarkerLength(this.point()));
+
+  isMarkerWithinParent = computed(() =>
+    !this.markerSpansOutsideParent(this.block(), this.point())
   );
-  clipPaths = computed<Record<string, string>>(() => 
-    this.constructClipPaths(this.block()?.ancestors || [], this.direction())
-  );
-  start = computed<number>(() => this.point().start || -1);
-  end = computed<number>(() => this.point().end || -1);
 
-  isDesktop: Signal<boolean>;
-  isHovered = signal<boolean>(false);
+  clipPaths = computed(() => this.constructClipPaths(this.direction(), this.block()));
 
-  constructor(
-    private element: ElementRef,
-    private renderer: Renderer2,
-    private timeline: TimelineService,
-    private screen: ScreenService
-  ) {
-    this.isDesktop = this.screen.isDesktop;
+  onMouseEnter() {
+    if (!this.isDesktop()) return;
+    this.isHovered.set(true);
+    runInInjectionContext(this.injector, () => {
+      afterNextRender(() => {
+        this.tooltipService.showTooltip(this.isHovered, this.element, this.tooltip);
+      });
+    });
   }
 
-  showTooltip(): void {
-    if (!this.isHovered()) return;
-    this.setTooltipPosition(this.element.nativeElement, this.tooltip()?.nativeElement);
-    this.attachTooltipCopyToBody(this.tooltip()?.nativeElement);
+  onMouseLeave() {
+    if (!this.isDesktop()) return;
+    this.isHovered.set(false);
   }
 
-  setTooltipPosition(hostElement: HTMLElement, tooltipElement: HTMLElement): void {
-    if (!hostElement || !tooltipElement) return;
-    const host: DOMRect = hostElement.getBoundingClientRect();
-    const tooltip: DOMRect = tooltipElement.getBoundingClientRect();
-    const gapVertical: number = 5, gapHorizontal: number = 20;
-    const toolpipTop: number = host.top + host.height / 2 > window.innerHeight / 2
-      ? host.top - tooltip.height - gapVertical
-      : host.bottom + gapVertical;
-    let toolpipLeft: number = host.left + host.width / 2 > window.innerWidth / 2
-      ? host.left - tooltip.width / 2
-      : host.right - tooltip.width / 2;
-    if (toolpipLeft < gapHorizontal) toolpipLeft = gapHorizontal;
-    else if (toolpipLeft + tooltip.width > window.innerWidth - gapHorizontal)
-      toolpipLeft = window.innerWidth - gapHorizontal - tooltip.width;
-    this.renderer.setStyle(tooltipElement, 'top', `${toolpipTop}px`);
-    this.renderer.setStyle(tooltipElement, 'left', `${toolpipLeft}px`);
+  onScroll() {
+    if (!this.isDesktop()) return;
+    this.isHovered.set(false);
   }
 
-  attachTooltipCopyToBody(tooltip: HTMLElement): void {
-    if (!tooltip) return;
-    const tooltipCopy: HTMLElement = tooltip.cloneNode(true) as HTMLElement;
-    if (document.body && tooltipCopy) {
-      this.renderer.setAttribute(tooltipCopy, 'id', TOOLTIP_ID);
-      this.renderer.appendChild(document.body, tooltipCopy);
-    }
-    this.renderer.removeChild(tooltip.parentElement, tooltip);
+  timelineBlockForPoint(point: DescriptionElement): TimelineBlock | undefined {
+    if (!point.start) return undefined;
+    return this.timelineService.timelineBlockByTime(point.start);
   }
 
-  destroyTooltipCopy(): void {
-    const tooltip: HTMLElement | null = document.getElementById(TOOLTIP_ID);
-    if (document.body && tooltip) this.renderer.removeChild(document.body, tooltip);
+  timeMarkerStart(point: DescriptionElement): number | undefined {
+    return point.start;
   }
 
-  timelineBlockForPoint(time?: number): TimelineBlock | undefined {
-    if (!time) return undefined;
-    return this.timeline.timelineBlockByTime(this.timeline.getTimeline(), time);
+  timeMarkerLength(point: DescriptionElement): number | undefined {
+    if (point.end === undefined || point.start === undefined) return undefined
+    return point.end - point.start;
   }
 
-  markerSpansOutsideParent(block: TimelineBlock | undefined, end?: number): boolean {
-    if (!block || !end) return true;
-    const endBlock = this.timelineBlockForPoint(end);
+  markerSpansOutsideParent(block: TimelineBlock | undefined, point: DescriptionElement): boolean {
+    if (!block || !point.end) return true;
+    const endBlock = this.timelineService.timelineBlockByTime(point.end);
     if (!endBlock) return false;
-    return endBlock.ancestors[endBlock.ancestors.length - 1].id !== 
-      block.ancestors[block.ancestors.length - 1].id;
+    return (
+      endBlock.ancestors[endBlock.ancestors.length - 1] !==
+      block.ancestors[block.ancestors.length - 1]
+    );
   }
 
-  constructClipPaths(blocks: TimelineBlock[], direction: TimelineDirection): Record<string, string> {
-    return blocks.reduce((acc, block) => {
+  constructClipPaths(direction: TimelineDirection, block?: TimelineBlock): Record<string, string> {
+    if (!block) return {};
+    return block.ancestors.reduce((acc, block) => {
       acc[block.id] = this.constructClipPath(block, direction);
       return acc;
     }, {} as Record<string, string>);
   }
 
   constructClipPath(block: TimelineBlock, direction: TimelineDirection): string {
-    const parent: TimelineBlock | null = block.ancestors.length > 0
-      ? block.ancestors[block.ancestors.length - 1]
-      : null;
-    const parentStart: number = parent?.start || this.timeline.getTimeline()[0].start;
-    const parentEnd: number = parent?.end || 0;
-    const parentLength: number = parentStart - parentEnd;
-    const start: number = (parentStart - block.start) / parentLength;
-    const end: number = (parentStart - block.end) / parentLength;
+    const parent = block.ancestors[block.ancestors.length - 1] || null;
+    const parentStart = parent?.start || this.timelineService.getTimeline()[0].start;
+    const parentEnd = parent?.end || 0;
+    const parentLength = parentStart - parentEnd;
+    const start = (parentStart - block.start) / parentLength;
+    const end = (parentStart - block.end) / parentLength;
     return direction === TimelineDirection.chronological
       ? `polygon(${100 * start}% 0, ${100 * end}% 0, 100% 100%, 0% 100%)`
       : `polygon(${100 * (1 - end)}% 0, ${100 * (1 - start)}% 0, 100% 100%, 0% 100%)`;
-  }
-
-  ngOnDestory(): void {
-    this.destroyTooltipCopy();
   }
 
 }

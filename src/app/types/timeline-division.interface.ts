@@ -1,10 +1,5 @@
-import { DivisionType } from '../constants/timeline-structure/division-type';
+import { TimelineDivisionBase } from './timeline-division-base.interface';
 
-export interface TimelineDivision {
-  type: DivisionType;
-  name: string;
-  start: number;
-  end: number;
-  hasImage: boolean;
+export interface TimelineDivision extends TimelineDivisionBase {
   subdivisions: TimelineDivision[];
 }
