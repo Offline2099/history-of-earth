@@ -8,7 +8,7 @@
 
 <!-- List -->
 @if (description() && !isDescriptionCollapsed()) {
-  <ul>
+  <ul [id]="descriptionId()">
     @for (part of description(); track $index) {
       <li>
         @if (part.category !== Category.general) {

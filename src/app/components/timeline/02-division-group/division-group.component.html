@@ -76,7 +76,7 @@
           <app-description
             [block]="block"
             [direction]="direction()"
-            [description]="descriptions()![block.id]"
+            [description]="descriptions()?.[block.id] ?? null"
           />
         }
 

@@ -1,4 +1,4 @@
-import { Component, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
 import { DescriptionPartCategory } from '../../../constants/description-structure/description-part-category.enum';
@@ -26,13 +26,15 @@ export class DescriptionComponent {
 
   block = input.required<TimelineBlock>();
   direction = input.required<TimelineDirection>();
-  description = input.required<Description | null>();
+  description = input<Description | null>(null);
 
   isDesktop = this.screenService.isDesktop;
 
   isDescriptionCollapsed = linkedSignal(() =>
     this.shouldDescriptionAppearCollapsed(this.block(), this.isDesktop())
   );
+
+  descriptionId = computed(() => `description-${this.block().id}`);
 
   shouldDescriptionAppearCollapsed(block: TimelineBlock, isDesktop: boolean): boolean {
     return !isDesktop && block.type !== DivisionType.eon && block.subBlocks.length > 0;
