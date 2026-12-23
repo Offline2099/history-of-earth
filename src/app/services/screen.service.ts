@@ -12,8 +12,6 @@ export class ScreenService {
 
   isMobile = this.observe(BREAKPOINTS[Screen.mobile]);
   isTablet = this.observe(BREAKPOINTS[Screen.tablet]);
-  isDesktopSmall = this.observe(BREAKPOINTS[Screen.desktopSmall]);
-  isDesktopNormal = this.observe(BREAKPOINTS[Screen.desktopNormal]);
   isDesktop = computed(() => !this.isMobile() && !this.isTablet());
 
   private observe(feature: string): Signal<boolean> {

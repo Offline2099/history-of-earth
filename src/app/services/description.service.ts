@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, map, catchError } from 'rxjs';
-import { DivisionType } from '../constants/timeline-structure/division-type.enum.';
+import { DivisionType } from '../constants/timeline-structure/division-type.enum';
 import { DIVISION_TYPE_NAME } from '../constants/timeline-structure/division-type-name';
 import { DescriptionList } from '../types/description.types';
 

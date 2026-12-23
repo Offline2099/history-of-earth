@@ -1,4 +1,4 @@
-import { DivisionType } from './division-type.enum.';
+import { DivisionType } from './division-type.enum';
 
 export const DIVISION_TYPE_NAME: Record<DivisionType, string> = {
   [DivisionType.eon]: 'Eon',

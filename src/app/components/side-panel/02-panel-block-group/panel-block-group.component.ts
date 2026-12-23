@@ -1,7 +1,7 @@
 import { Component, inject, input, model, linkedSignal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
-import { DivisionType } from '../../../constants/timeline-structure/division-type.enum.';
+import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { TimelineService } from '../../../services/timeline.service';
 import { DescriptionService } from '../../../services/description.service';

@@ -1,4 +1,4 @@
-import { DivisionType } from '../constants/timeline-structure/division-type.enum.';
+import { DivisionType } from '../constants/timeline-structure/division-type.enum';
 
 export interface TimelineDivisionBase {
   type: DivisionType;

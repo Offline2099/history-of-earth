@@ -1,4 +1,4 @@
-import { DivisionType } from '../timeline-structure/division-type.enum.';
+import { DivisionType } from '../timeline-structure/division-type.enum';
 import { TimelineDivision } from '../../types/timeline-division.interface';
 import * as Era from './eras';
 

@@ -5,7 +5,7 @@ import { ViewportScroller } from '@angular/common';
 import { TimelineDirection } from '../constants/timeline-structure/timeline-direction.enum';
 import { TIMELINE } from '../constants/timeline-data/timeline';
 import { HAS_NO_IMAGE } from '../constants/timeline-data/has-no-image';
-import { DivisionType } from '../constants/timeline-structure/division-type.enum.';
+import { DivisionType } from '../constants/timeline-structure/division-type.enum';
 import { DIVISION_TYPE_NAME } from '../constants/timeline-structure/division-type-name';
 import { TimelineDivision } from '../types/timeline-division.interface';
 import { TimelineBlock } from '../types/timeline-block.interface';

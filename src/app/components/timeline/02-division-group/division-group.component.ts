@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap, of } from 'rxjs';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
-import { DivisionType } from '../../../constants/timeline-structure/division-type.enum.';
+import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { DescriptionList } from '../../../types/description.types';
 import { DescriptionComponent } from '../03-description/description.component';
