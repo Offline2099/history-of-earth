@@ -35,10 +35,17 @@
   width: 100%;
   margin: 8px 5px 7px 5px;
   padding: 0 5px 4px 5px;
+  border: none;
   border-bottom: 1px dashed $border-bright;
+  background: none;
+  appearance: none;
+  font: inherit;
+  color: inherit;
   font-size: 18px;
   letter-spacing: .02em;
   transition: .3s;
+  cursor: pointer;
+  @include focus-ring;
   @include mobile {
     font-size: 16px;
   }

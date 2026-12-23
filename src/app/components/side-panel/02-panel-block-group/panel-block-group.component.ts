@@ -45,6 +45,15 @@ export class PanelBlockGroupComponent {
     this.isCollapsed.update(state => ({ ...state, [id]: !state[id] }));
   }
 
+  toggleLabel(block: TimelineBlock): string {
+    const action = this.isCollapsed()[block.id] ? 'Expand' : 'Collapse';
+    return `${action} ${block.name} ${block.typeName}`;
+  }
+
+  jumpLabel(block: TimelineBlock): string {
+    return `Jump to ${block.name} ${block.typeName}`;
+  }
+
   navigateToBlock(block: TimelineBlock): void {
     this.isPanelOpen.set(false);
     this.timelineService.navigateToTimelineBlock(block);

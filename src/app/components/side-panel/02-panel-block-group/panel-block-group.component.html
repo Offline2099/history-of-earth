@@ -9,20 +9,31 @@
     <div class="side-panel-division">
 
       <!-- Division Link -->
-      <div class="division-link" (click)="navigateToBlock(block)">
-        <div class="division-name">{{ block.name }} {{ block.typeName }}</div>
+      <button
+        type="button"
+        class="division-link"
+        [attr.aria-label]="jumpLabel(block)"
+        (click)="navigateToBlock(block)"
+      >
+        <span class="division-name">{{ block.name }} {{ block.typeName }}</span>
         @if (!isMobile() && (!isCollapsed()[block.id] || block.type === DivisionType.eon)) {
-          <div class="division-duration">
+          <span class="division-duration">
             @for (text of block.duration[direction()]; track $index) {
               <span>{{ text }} </span>
             }
-          </div>
+          </span>
         }
-      </div>
+      </button>
 
       <!-- Expand/Collapse Button -->
       @if (block.subBlocks.length) {
-        <button type="button" class="subdivisions-button" (click)="toggleBlock(block.id)">
+        <button
+          type="button"
+          class="subdivisions-button"
+          [attr.aria-expanded]="!isCollapsed()[block.id]"
+          [attr.aria-label]="toggleLabel(block)"
+          (click)="toggleBlock(block.id)"
+        >
           @if (!isCollapsed()[block.id]) {
             <span class="subdivisions-button-triangle">&#9660;</span>
           } @else {

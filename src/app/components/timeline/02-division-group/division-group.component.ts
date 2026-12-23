@@ -57,6 +57,15 @@ export class DivisionGroupComponent {
     this.timelineService.setCollapseState(id, !this.isCollapsed()[id]);
   }
 
+  toggleLabel(block: TimelineBlock): string {
+    const action = this.isCollapsed()[block.id] ? 'Expand' : 'Collapse';
+    return `${action} ${block.name} ${block.typeName}`;
+  }
+
+  jumpLabel(block: TimelineBlock): string {
+    return `Jump to ${block.name} ${block.typeName}`;
+  }
+
   navigateToBlock(block: TimelineBlock): void {
     this.timelineService.navigateToTimelineBlock(block);
   }

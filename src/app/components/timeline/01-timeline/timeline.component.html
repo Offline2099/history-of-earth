@@ -5,6 +5,7 @@
     <button
       type="button"
       [class.selected]="button.id === direction()"
+      [attr.aria-pressed]="button.id === direction()"
       (click)="setDirection(button.id)"
     >
       <div>{{ button.text }}</div>

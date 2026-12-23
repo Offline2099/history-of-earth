@@ -152,4 +152,8 @@ export class TimeScaleComponent {
     this.timelineService.navigateToTimelineBlock(block);
   }
 
+  jumpLabel(block: TimelineBlock): string {
+    return `Jump to ${block.name} ${block.typeName}`;
+  }
+
 }

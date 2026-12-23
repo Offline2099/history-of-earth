@@ -20,6 +20,7 @@ export class SidePanelComponent {
 
   verticalOffset = 0;
   isPanelOpen = false;
+  readonly panelId = 'quick-navigation';
 
   onScroll(): void {
     const [_, y] = this.scroller.getScrollPosition();

@@ -112,11 +112,16 @@
   left: 2px;
   height: calc(100% - 4px);
   width: calc(100% - 4px);
+  padding: 0;
+  border: none;
   border-radius: 8px 8px 0 0;
+  background: none;
+  appearance: none;
   cursor: pointer;
   .division-container.collapsed & {
     border-radius: 8px;
   }
+  @include focus-ring;
 }
 
 //=============================================================================
@@ -152,12 +157,19 @@
     background: $bg-black-transparent-medium-thick;
   }
   &-title {
+    padding: 0;
+    border: none;
+    background: none;
+    appearance: none;
+    font: inherit;
+    color: inherit;
     white-space: nowrap;
     transition: .2s;
     cursor: pointer;
     @include hover {
       color: $text-bright;
     }
+    @include focus-ring;
   }
   @include desktop-small {
     padding: 10px 35px 10px 40px;

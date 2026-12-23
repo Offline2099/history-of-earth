@@ -3,6 +3,9 @@
   type="button"
   class="side-panel-button"
   [class.visible-on-mobile]="verticalOffset > 200 || isPanelOpen"
+  [attr.aria-expanded]="isPanelOpen"
+  [attr.aria-controls]="panelId"
+  [attr.aria-label]="isPanelOpen ? 'Close quick navigation' : 'Open quick navigation'"
   (click)="togglePanel()"
 >
   @if (isPanelOpen) {
@@ -13,7 +16,7 @@
 </button>
 
 <!-- Panel -->
-<div class="side-panel" [class.panel-open]="isPanelOpen">
+<div class="side-panel" [id]="panelId" [class.panel-open]="isPanelOpen" [attr.inert]="isPanelOpen ? null : ''">
   <header class="side-panel-header">Quick Navigation</header>
   <app-panel-block-group
     [group]="timeline()"
@@ -24,5 +27,5 @@
 
 <!-- Backdrop -->
 @if (isPanelOpen) {
-  <div class="backdrop" (click)="togglePanel()"></div>
+  <button type="button" class="backdrop" aria-label="Close quick navigation" (click)="togglePanel()"></button>
 }

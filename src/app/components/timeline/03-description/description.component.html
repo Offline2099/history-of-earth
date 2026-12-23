@@ -1,9 +1,15 @@
 <!-- Header (Mobile & Tablet) -->
 @if (!isDesktop()) {
-  <div class="description-header" (click)="toggleDescription()">
+  <button
+    type="button"
+    class="description-header"
+    [attr.aria-expanded]="!isDescriptionCollapsed()"
+    [attr.aria-controls]="descriptionId()"
+    (click)="toggleDescription()"
+  >
     <span>{{ block().typeName }} Summary</span>
-    <span class="triangle">&#9650;</span>
-  </div>
+    <span class="triangle" aria-hidden="true">&#9650;</span>
+  </button>
 }
 
 <!-- List -->

@@ -1,26 +1,30 @@
 <!-- Upper Block -->
 @if (block(); as block) {
   <div class="horizontal-container">
-    <div
+    <button
+      type="button"
       class="division-container upper background-{{ block.id }}"
+      [attr.aria-label]="jumpLabel(block)"
       (click)="navigateToBlock(block)"
     >
       <span>{{ block.name }} {{ block.typeName }}</span>
-    </div>
+    </button>
   </div>
 }
 
 <!-- Timeline Divisions -->
 <div class="horizontal-container">
   @for (block of subBlocks(); track block.id) {
-    <div
+    <button
+      type="button"
       class="division-container background-{{ block.id }}"
       [class.narrow]="lengthPercentage()[block.id] < 10"
       [ngStyle]="{ width: lengthPercentage()[block.id] + '%' }"
+      [attr.aria-label]="jumpLabel(block)"
       (click)="navigateToBlock(block)"
     >
       <span>{{ block.name }} {{ block.typeName }}</span>
-    </div>
+    </button>
   }
 </div>
 

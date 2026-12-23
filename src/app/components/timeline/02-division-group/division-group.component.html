@@ -22,13 +22,25 @@
     <!-- Timeline Division Header -->
     @if (block.type !== DivisionType.eon && (isDesktop() || isCollapsed()[block.id])) {
       <div class="division-header">
-        <div class="division-header-overlay" (click)="toggleBlock(block.id)"></div>
+        <button
+          type="button"
+          class="division-header-overlay"
+          [attr.aria-label]="toggleLabel(block)"
+          [attr.aria-expanded]="!isCollapsed()[block.id]"
+          [attr.aria-controls]="block.id"
+          (click)="toggleBlock(block.id)"
+        ></button>
         @if (isDesktop()) {
           @for (ancestor of block.ancestors; track ancestor.id) {
             <span class="division-ancestor" (click)="$event.stopPropagation()">
-              <span class="division-ancestor-title" (click)="navigateToBlock(ancestor)">
+              <button
+                type="button"
+                class="division-ancestor-title"
+                [attr.aria-label]="jumpLabel(ancestor)"
+                (click)="navigateToBlock(ancestor)"
+              >
                 <ng-container>{{ ancestor.name }} {{ ancestor.typeName }}</ng-container>
-              </span>
+              </button>
             </span>
           }
         }
@@ -130,9 +142,12 @@
       type="button"
       class="division-collapse-button"
       [class.button-above]="block.hasImage && !isMobile()"
+      [attr.aria-label]="toggleLabel(block)"
+      [attr.aria-expanded]="!isCollapsed()[block.id]"
+      [attr.aria-controls]="block.id"
       (click)="toggleBlock(block.id)"
     >
-      <ng-container>&#9650;</ng-container>
+      <span aria-hidden="true">&#9650;</span>
     </button>
   }
 </ng-template>

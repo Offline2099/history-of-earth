@@ -50,12 +50,19 @@ $side-panel-block-border-radius: 4px;
   flex-direction: column;
   flex-grow: 1;
   padding: 0 5px 2px 5px;
+  border: none;
   border-radius: 6px;
+  background: none;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
   transition: .2s;
   @include hover {
     background: $bg-white-transparent-thick;
   }
+  @include focus-ring;
   @include mobile {
     padding: 0 0 0 3px;
   }
@@ -88,6 +95,7 @@ $side-panel-block-border-radius: 4px;
 //=============================================================================
 
 .division-name {
+  display: block;
   padding-left: 4px;
   border-bottom: 1px dotted $border-dark;
   transition: .2s;
