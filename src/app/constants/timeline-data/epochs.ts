@@ -13,7 +13,7 @@ export const Eocene: TimelineDivision = {
   type: DivisionType.epoch,
   name: 'Eocene',
   start: Paleocene.end,
-  end: 34,
+  end: 33.9,
   subdivisions: []
 };
 
@@ -21,7 +21,7 @@ export const Oligocene: TimelineDivision = {
   type: DivisionType.epoch,
   name: 'Oligocene',
   start: Eocene.end,
-  end: 23,
+  end: 23.04,
   subdivisions: []
 };
 
@@ -29,7 +29,7 @@ export const Miocene: TimelineDivision = {
   type: DivisionType.epoch,
   name: 'Miocene',
   start: Oligocene.end,
-  end: 5.33,
+  end: 5.333,
   subdivisions: []
 };
 
@@ -45,7 +45,7 @@ export const Pleistocene: TimelineDivision = {
   type: DivisionType.epoch,
   name: 'Pleistocene',
   start: Pliocene.end,
-  end: 0.011,
+  end: 0.0117,
   subdivisions: []
 };
 

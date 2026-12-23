@@ -482,22 +482,24 @@
     {
       "category": 5,
       "elements": [
-        "Two extinction events occur: ",
-        { "type": 1, "text": "End-Botomian" },
+        "Two extinction events occur: the ",
+        { "type": 1, "text": "Botomian-Toyonian Extinction" },
         " (",
-        { "type": 2, "text": "517 million years ago", "start": 517 },
-        ") and ",
+        { "type": 2, "text": "513 to 508 million years ago", "start": 513, "end": 508 },
+        "), the first major extinction of the Phanerozoic, triggered by the ",
+        { "type": 1, "text": "Sinsk anoxic event" },
+        ", and the ",
         { "type": 1, "text": "Dresbachian" },
-        " (",
+        " extinction (",
         { "type": 2, "text": "502 million years ago", "start": 502 },
-        "). Each of the events affects about 40-50% of marine species. The causes are still disputed."
+        "). The latter affects about 40-50% of marine species and its causes are still disputed."
       ]
     },
     {
       "category": 5,
       "elements": [
         "About ",
-        { "type": 2, "text": "488 million years ago", "start": 488 },
+        { "type": 2, "text": "486.9 million years ago", "start": 486.9 },
         ", the ",
         { "type": 1, "text": "Cambrian-Ordovician extinction event" },
         " eliminates many species of brachiopods (aquatic animals with hard shells) and severely reduces the number of trilobites."
@@ -714,7 +716,7 @@
     {
       "category": 3,
       "elements": [
-        "The climate is warm early in the period. Trees keep consuming carbon dioxide and producing oxygen. This increases the atmospheric oxygen levels to 35% and drops the carbon dioxide levels roughly 8 times, causing gradual cooling of the planet."
+        "The climate is warm early in the period. Trees keep consuming carbon dioxide and producing oxygen. Atmospheric oxygen levels increase from low values at the beginning of the period to an estimated maximum of 25-30%, and are variable rather than constant; this also drops the carbon dioxide levels roughly 8 times, causing gradual cooling of the planet."
       ]
     },
     {
@@ -1045,9 +1047,15 @@
     {
       "category": 3,
       "elements": [
-        "An ice sheet begins to form in Antarctica about ",
-        { "type": 2, "text": "33 million years ago", "start": 33 },
-        " and covers the entire continent by the end of the period."
+        "The ",
+        { "type": 1, "text": "East Antarctic Ice Sheet" },
+        " begins to form about ",
+        { "type": 2, "text": "34 million years ago", "start": 34 },
+        ", followed by the ",
+        { "type": 1, "text": "West Antarctic Ice Sheet" },
+        " about ",
+        { "type": 2, "text": "27 million years ago", "start": 27 },
+        ". By the end of the period, ice covers the entire continent."
       ]
     },
     {

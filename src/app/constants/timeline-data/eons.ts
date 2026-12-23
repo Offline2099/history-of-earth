@@ -6,7 +6,7 @@ export const Hadean: TimelineDivision = {
   type: DivisionType.eon,
   name: 'Hadean',
   start: 4567,
-  end: 4000,
+  end: 4031,
   subdivisions: []
 };
 
@@ -22,7 +22,7 @@ export const Proterozoic: TimelineDivision = {
   type: DivisionType.eon,
   name: 'Proterozoic',
   start: Archean.end,
-  end: 538,
+  end: 538.8,
   subdivisions: [Era.Paleoproterozoic, Era.Mesoproterozoic, Era.Neoproterozoic]
 };
 

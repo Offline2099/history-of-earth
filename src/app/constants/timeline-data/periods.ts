@@ -78,7 +78,7 @@ export const Ediacaran: TimelineDivision = {
   type: DivisionType.period,
   name: 'Ediacaran',
   start: Cryogenian.end,
-  end: 538,
+  end: 538.8,
   subdivisions: []
 };
 
@@ -86,7 +86,7 @@ export const Cambrian: TimelineDivision = {
   type: DivisionType.period,
   name: 'Cambrian',
   start: Ediacaran.end,
-  end: 485,
+  end: 486.85,
   subdivisions: []
 };
 
@@ -94,7 +94,7 @@ export const Ordovician: TimelineDivision = {
   type: DivisionType.period,
   name: 'Ordovician',
   start: Cambrian.end,
-  end: 444,
+  end: 443.1,
   subdivisions: []
 };
 
@@ -102,7 +102,7 @@ export const Silurian: TimelineDivision = {
   type: DivisionType.period,
   name: 'Silurian',
   start: Ordovician.end,
-  end: 419,
+  end: 419.62,
   subdivisions: []
 };
 
@@ -110,7 +110,7 @@ export const Devonian: TimelineDivision = {
   type: DivisionType.period,
   name: 'Devonian',
   start: Silurian.end,
-  end: 359,
+  end: 358.86,
   subdivisions: []
 };
 
@@ -118,7 +118,7 @@ export const Carboniferous: TimelineDivision = {
   type: DivisionType.period,
   name: 'Carboniferous',
   start: Devonian.end,
-  end: 299,
+  end: 298.9,
   subdivisions: []
 };
 
@@ -126,7 +126,7 @@ export const Permian: TimelineDivision = {
   type: DivisionType.period,
   name: 'Permian',
   start: Carboniferous.end,
-  end: 252,
+  end: 251.902,
   subdivisions: []
 };
 
@@ -134,7 +134,7 @@ export const Triassic: TimelineDivision = {
   type: DivisionType.period,
   name: 'Triassic',
   start: Permian.end,
-  end: 201,
+  end: 201.4,
   subdivisions: []
 };
 
@@ -142,7 +142,7 @@ export const Jurassic: TimelineDivision = {
   type: DivisionType.period,
   name: 'Jurassic',
   start: Triassic.end,
-  end: 145,
+  end: 143.1,
   subdivisions: []
 };
 
@@ -158,7 +158,7 @@ export const Paleogene: TimelineDivision = {
   type: DivisionType.period,
   name: 'Paleogene',
   start: Cretaceous.end,
-  end: 23,
+  end: 23.04,
   subdivisions: [Epoch.Paleocene, Epoch.Eocene, Epoch.Oligocene]
 };
 

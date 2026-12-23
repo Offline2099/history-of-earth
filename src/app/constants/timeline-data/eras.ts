@@ -5,7 +5,7 @@ import * as Period from './periods';
 export const Eoarchean: TimelineDivision = {
   type: DivisionType.era,
   name: 'Eoarchean',
-  start: 4000,
+  start: 4031,
   end: 3600,
   subdivisions: []
 };
@@ -54,7 +54,7 @@ export const Neoproterozoic: TimelineDivision = {
   type: DivisionType.era,
   name: 'Neoproterozoic',
   start: Mesoproterozoic.end,
-  end: 538,
+  end: 538.8,
   subdivisions: [Period.Tonian, Period.Cryogenian, Period.Ediacaran]
 };
 
@@ -62,7 +62,7 @@ export const Paleozoic: TimelineDivision = {
   type: DivisionType.era,
   name: 'Paleozoic',
   start: Neoproterozoic.end,
-  end: 252,
+  end: 251.902,
   subdivisions: [
     Period.Cambrian, Period.Ordovician, Period.Silurian,
     Period.Devonian, Period.Carboniferous, Period.Permian
