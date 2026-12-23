@@ -10,6 +10,9 @@ import { DIVISION_TYPE_NAME } from '../constants/timeline-structure/division-typ
 import { TimelineDivision } from '../types/timeline-division.interface';
 import { TimelineBlock } from '../types/timeline-block.interface';
 
+const CENOZOIC_ID = 'cenozoic';
+const HOLOCENE_NAME = 'Holocene';
+
 @Service()
 export class TimelineService {
 
@@ -84,16 +87,18 @@ export class TimelineService {
     divisions: TimelineDivision[]
   ): TimelineBlock[] {
     return divisions.map(division => {
+      // The data keeps the precise boundary values; only what is shown is rounded.
+      const decimals = this.boundaryDecimals(division, ancestors);
       const block: TimelineBlock = {
         ...division,
         id: division.name.toLowerCase(),
         typeId: DIVISION_TYPE_NAME[division.type].toLowerCase(),
         typeName: DIVISION_TYPE_NAME[division.type],
         boundary: {
-          start: this.boundaryText(division.start),
-          end: this.boundaryText(division.end)
+          start: this.boundaryText(division.start, decimals),
+          end: this.boundaryText(division.end, decimals)
         },
-        duration: this.divisionDuration(division),
+        duration: this.divisionDuration(division, decimals),
         hasImage: !HAS_NO_IMAGE.includes(division),
         ancestors,
         subBlocks: []
@@ -106,19 +111,43 @@ export class TimelineService {
     });
   }
 
-  private boundaryText(value: number): string {
-    return value ? `≈ ${value} Million Years Ago` : 'Present Time';
+  // How many decimals a boundary is shown with. Eons and eras use whole Ma, periods
+  // before the Cenozoic one, divisions inside the Cenozoic two. The Holocene is the
+  // single exception and keeps its full value.
+  private boundaryDecimals(
+    division: TimelineDivision,
+    ancestors: TimelineBlock[]
+  ): number | null {
+    if (division.type === DivisionType.eon || division.type === DivisionType.era) return 0;
+    if (division.name === HOLOCENE_NAME) return null;
+    const inCenozoic = ancestors.some(ancestor => ancestor.id === CENOZOIC_ID);
+    return inCenozoic ? 2 : 1;
   }
 
-  private divisionDuration(division: TimelineDivision): Record<TimelineDirection, string[]> {
+  private roundToDecimals(value: number, decimals: number | null): number {
+    if (decimals === null) return value;
+    const factor = Math.pow(10, decimals);
+    return Math.round(value * factor) / factor;
+  }
+
+  private boundaryText(value: number, decimals: number | null): string {
+    return value ? `≈ ${this.roundToDecimals(value, decimals)} Million Years Ago` : 'Present Time';
+  }
+
+  private divisionDuration(
+    division: TimelineDivision,
+    decimals: number | null
+  ): Record<TimelineDirection, string[]> {
+    const start = this.roundToDecimals(division.start, decimals);
+    const end = this.roundToDecimals(division.end, decimals);
     return {
       [TimelineDirection.chronological]: [
-        division.start + (division.end ? ` - ${division.end}` : ' Million Years Ago -'),
-        division.end > 0 ? 'Million Years Ago' : 'Present Time'
+        start + (end ? ` - ${end}` : ' Million Years Ago -'),
+        end > 0 ? 'Million Years Ago' : 'Present Time'
       ],
       [TimelineDirection.inverse]: [
-        division.end > 0 ? `${division.end} - ${division.start}` : 'Present Time -',
-        division.end > 0 ? 'Million Years Ago' : `${division.start} Million Years Ago`
+        end > 0 ? `${end} - ${start}` : 'Present Time -',
+        end > 0 ? 'Million Years Ago' : `${start} Million Years Ago`
       ]
     };
   }
