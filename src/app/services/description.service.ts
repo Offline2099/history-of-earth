@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, map, catchError } from 'rxjs';
+import { Observable, of, map, catchError, shareReplay } from 'rxjs';
 import { DivisionType } from '../constants/timeline-structure/division-type.enum';
 import { DIVISION_TYPE_NAME } from '../constants/timeline-structure/division-type-name';
 import { DescriptionList } from '../types/description.types';
@@ -40,7 +40,10 @@ export class DescriptionService {
       catchError(error => {
         console.error('Error fetching data: ', error);
         return of(null);
-      })
+      }),
+      // Share a single request between all subscribers. HttpClient observables are
+      // cold, so without this every subscription re-downloads the same file.
+      shareReplay({ bufferSize: 1, refCount: false })
     );
   }
 
