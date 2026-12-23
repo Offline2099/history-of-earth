@@ -5,10 +5,13 @@ import { switchMap, of } from 'rxjs';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
+import { getAncestors } from '../../../helpers/timeline-block.helper';
 import { DescriptionList } from '../../../types/description.types';
 import { DescriptionComponent } from '../03-description/description.component';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
-import { TimelineService } from '../../../services/timeline.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
+import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
+import { TimelineStateService } from '../../../services/timeline-state.service';
 import { DescriptionService } from '../../../services/description.service';
 import { ScreenService } from '../../../services/screen.service';
 
@@ -24,28 +27,30 @@ export class DivisionGroupComponent {
   readonly Direction = TimelineDirection;
   readonly DivisionType = DivisionType;
 
-  private timelineService = inject(TimelineService);
+  private timelineBuilder = inject(TimelineBuilderService);
+  private timelineNavigator = inject(TimelineNavigatorService);
+  private timelineState = inject(TimelineStateService);
   private descriptionService = inject(DescriptionService);
   private screenService = inject(ScreenService);
 
   group = input.required<TimelineBlock[]>();
   direction = input.required<TimelineDirection>();
 
-  isCollapsed = this.timelineService.getCollapseState();
+  isCollapsed = this.timelineState.isCollapsed;
   descriptions = this.getDescriptions(this.group);
 
   isDesktop = this.screenService.isDesktop;
   isMobile = this.screenService.isMobile;
 
   ngAfterViewInit(): void {
-    this.timelineService.preloadImages(this.group());
+    this.timelineNavigator.preloadImages(this.group());
   }
 
   getDescriptions(group: Signal<TimelineBlock[]>): Signal<DescriptionList | null> {
     return toSignal(
       toObservable(group).pipe(
         switchMap(group => {
-          const type = this.timelineService.groupType(group);
+          const type = this.timelineBuilder.groupType(group);
           return type ? this.descriptionService.getDescriptions(type) : of(null);
         })
       ),
@@ -54,7 +59,7 @@ export class DivisionGroupComponent {
   }
 
   toggleBlock(id: string): void {
-    this.timelineService.setCollapseState(id, !this.isCollapsed()[id]);
+    this.timelineState.toggle(id);
   }
 
   toggleLabel(block: TimelineBlock): string {
@@ -66,8 +71,12 @@ export class DivisionGroupComponent {
     return `Jump to ${block.name} ${block.typeName}`;
   }
 
+  ancestors(block: TimelineBlock): TimelineBlock[] {
+    return getAncestors(block);
+  }
+
   navigateToBlock(block: TimelineBlock): void {
-    this.timelineService.navigateToTimelineBlock(block);
+    this.timelineNavigator.navigateToTimelineBlock(block);
   }
 
 }

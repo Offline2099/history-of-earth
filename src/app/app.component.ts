@@ -4,7 +4,8 @@ import { FOOTER_NOTES } from './constants/footer-notes';
 import { TimelineDirection } from './constants/timeline-structure/timeline-direction.enum';
 import { TimelineComponent } from './components/timeline/01-timeline/timeline.component';
 import { SidePanelComponent } from './components/side-panel/01-side-panel/side-panel.component';
-import { TimelineService } from './services/timeline.service';
+import { TimelineBuilderService } from './services/timeline-builder.service';
+import { TimelineStateService } from './services/timeline-state.service';
 
 @Component({
   selector: 'app-root',
@@ -17,9 +18,14 @@ export class AppComponent {
   readonly INTRO_TEXT = INTRO_TEXT;
   readonly FOOTER_NOTES = FOOTER_NOTES;
 
-  private timelineService = inject(TimelineService);
+  private timelineBuilder = inject(TimelineBuilderService);
+  private timelineState = inject(TimelineStateService);
 
-  timeline = this.timelineService.getTimeline();
+  timeline = this.timelineBuilder.build();
   direction = TimelineDirection.chronological;
+
+  constructor() {
+    this.timelineState.initialize(this.timeline);
+  }
 
 }

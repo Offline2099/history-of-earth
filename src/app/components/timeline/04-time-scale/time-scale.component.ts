@@ -2,7 +2,8 @@ import { Component, inject, input, computed } from '@angular/core';
 import { NgStyle } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
-import { TimelineService } from '../../../services/timeline.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
+import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
 
 interface Range {
   start: number;
@@ -40,7 +41,8 @@ export class TimeScaleComponent {
 
   readonly Direction = TimelineDirection;
 
-  private timelineService = inject(TimelineService);
+  private timelineBuilder = inject(TimelineBuilderService);
+  private timelineNavigator = inject(TimelineNavigatorService);
 
   direction = input.required<TimelineDirection>();
   block = input<TimelineBlock>();
@@ -48,7 +50,7 @@ export class TimeScaleComponent {
   timeMarkerStart = input<number>();
   timeMarkerLength = input<number>();
 
-  subBlocks = computed(() => this.block()?.subBlocks || this.timelineService.getTimeline());
+  subBlocks = computed(() => this.block()?.subBlocks || this.timelineBuilder.build());
   scaleRange = computed(() => this.getScaleRange(this.subBlocks()));
   lengthPercentage = computed(() => this.getLengthPercentage(this.subBlocks(), this.scaleRange()));
 
@@ -149,7 +151,7 @@ export class TimeScaleComponent {
   }
 
   navigateToBlock(block: TimelineBlock): void {
-    this.timelineService.navigateToTimelineBlock(block);
+    this.timelineNavigator.navigateToTimelineBlock(block);
   }
 
   jumpLabel(block: TimelineBlock): string {

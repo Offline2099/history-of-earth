@@ -1,9 +1,11 @@
-import { Component, inject, input, model, linkedSignal } from '@angular/core';
+import { Component, inject, input, model } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
-import { TimelineService } from '../../../services/timeline.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
+import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
+import { TimelineStateService } from '../../../services/timeline-state.service';
 import { DescriptionService } from '../../../services/description.service';
 import { ScreenService } from '../../../services/screen.service';
 
@@ -19,7 +21,9 @@ export class PanelBlockGroupComponent {
   readonly Direction = TimelineDirection;
   readonly DivisionType = DivisionType;
 
-  private timelineService = inject(TimelineService);
+  private timelineBuilder = inject(TimelineBuilderService);
+  private timelineNavigator = inject(TimelineNavigatorService);
+  private timelineState = inject(TimelineStateService);
   private descriptionService = inject(DescriptionService);
   private screenService = inject(ScreenService);
 
@@ -28,21 +32,14 @@ export class PanelBlockGroupComponent {
   isPanelOpen = model.required<boolean>();
 
   isMobile = this.screenService.isMobile;
-  isCollapsed = linkedSignal(() => this.constructCollapseState(this.group()));
+  isCollapsed = this.timelineState.isCollapsed;
 
   ngAfterViewInit(): void {
     this.preloadContent(this.group());
   }
 
-  constructCollapseState(group: TimelineBlock[]): Record<string, boolean> {
-    return group.reduce((acc, block) => {
-      acc[block.id] = block.type !== DivisionType.eon;
-      return acc;
-    }, {} as Record<string, boolean>);
-  }
-
   toggleBlock(id: string): void {
-    this.isCollapsed.update(state => ({ ...state, [id]: !state[id] }));
+    this.timelineState.toggle(id);
   }
 
   toggleLabel(block: TimelineBlock): string {
@@ -56,14 +53,14 @@ export class PanelBlockGroupComponent {
 
   navigateToBlock(block: TimelineBlock): void {
     this.isPanelOpen.set(false);
-    this.timelineService.navigateToTimelineBlock(block);
+    this.timelineNavigator.navigateToTimelineBlock(block);
   }
 
   preloadContent(group: TimelineBlock[]): void {
-    const groupType = this.timelineService.groupType(group);
+    const groupType = this.timelineBuilder.groupType(group);
     if (!groupType) return;
     this.descriptionService.getDescriptions(groupType);
-    this.timelineService.preloadImages(group);
+    this.timelineNavigator.preloadImages(group);
   }
 
 }

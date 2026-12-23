@@ -5,9 +5,10 @@ import {
 import { NgStyle } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
+import { getAncestors } from '../../../helpers/timeline-block.helper';
 import { DescriptionElement } from '../../../types/description.types';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
-import { TimelineService } from '../../../services/timeline.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
 import { ScreenService } from '../../../services/screen.service';
 import { TooltipService } from '../../../services/tooltip.service';
 
@@ -26,7 +27,7 @@ export class TimePointComponent {
 
   private injector = inject(Injector);
   private element = inject<ElementRef<HTMLElement>>(ElementRef);
-  private timelineService = inject(TimelineService);
+  private timelineBuilder = inject(TimelineBuilderService);
   private screenService = inject(ScreenService);
   private tooltipService = inject(TooltipService);
 
@@ -71,7 +72,7 @@ export class TimePointComponent {
 
   timelineBlockForPoint(point: DescriptionElement): TimelineBlock | undefined {
     if (point.start === undefined) return undefined;
-    return this.timelineService.timelineBlockByTime(point.start);
+    return this.timelineBuilder.timelineBlockByTime(point.start);
   }
 
   timeMarkerStart(point: DescriptionElement): number | undefined {
@@ -85,25 +86,26 @@ export class TimePointComponent {
 
   markerSpansOutsideParent(block: TimelineBlock | undefined, point: DescriptionElement): boolean {
     if (!block || point.end === undefined) return true;
-    const endBlock = this.timelineService.timelineBlockByTime(point.end);
+    const endBlock = this.timelineBuilder.timelineBlockByTime(point.end);
     if (!endBlock) return false;
-    return (
-      endBlock.ancestors[endBlock.ancestors.length - 1] !==
-      block.ancestors[block.ancestors.length - 1]
-    );
+    return endBlock.parent !== block.parent;
   }
 
   constructClipPaths(direction: TimelineDirection, block?: TimelineBlock): Record<string, string> {
     if (!block) return {};
-    return block.ancestors.reduce((acc, block) => {
+    return getAncestors(block).reduce((acc, block) => {
       acc[block.id] = this.constructClipPath(block, direction);
       return acc;
     }, {} as Record<string, string>);
   }
 
+  ancestors(block: TimelineBlock): TimelineBlock[] {
+    return getAncestors(block);
+  }
+
   constructClipPath(block: TimelineBlock, direction: TimelineDirection): string {
-    const parent = block.ancestors[block.ancestors.length - 1] || null;
-    const parentStart = parent?.start || this.timelineService.getTimeline()[0].start;
+    const parent = block.parent;
+    const parentStart = parent?.start || this.timelineBuilder.build()[0].start;
     const parentEnd = parent?.end || 0;
     const parentLength = parentStart - parentEnd;
     const start = (parentStart - block.start) / parentLength;

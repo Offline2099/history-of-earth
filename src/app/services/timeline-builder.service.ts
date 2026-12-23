@@ -1,7 +1,4 @@
-import { 
-  Service, Signal, signal, inject, Injector, runInInjectionContext, afterNextRender
-} from '@angular/core';
-import { ViewportScroller } from '@angular/common';
+import { Service } from '@angular/core';
 import { TimelineDirection } from '../constants/timeline-structure/timeline-direction.enum';
 import { TIMELINE } from '../constants/timeline-data/timeline';
 import { HAS_NO_IMAGE } from '../constants/timeline-data/has-no-image';
@@ -13,35 +10,17 @@ import { TimelineBlock } from '../types/timeline-block.interface';
 const CENOZOIC_ID = 'cenozoic';
 const HOLOCENE_NAME = 'Holocene';
 
+/**
+ * Builds the timeline tree and formats the text shown on it. No DOM and no state:
+ * every method is a function of the tree it is given.
+ */
 @Service()
-export class TimelineService {
+export class TimelineBuilderService {
 
-  private injector = inject(Injector);
-  private scroller = inject(ViewportScroller);
+  private readonly timeline = this.constructTimelineBlocks(null, TIMELINE);
 
-  private timeline = this.constructTimelineBlocks([], TIMELINE);
-  private isCollapsed = signal(this.constructCollapseState(this.timeline));
-
-  getTimeline(): TimelineBlock[] {
+  build(): TimelineBlock[] {
     return this.timeline;
-  }
-
-  getCollapseState(): Signal<Record<string, boolean>> {
-    return this.isCollapsed;
-  }
-
-  setCollapseState(id: string, value: boolean): void {
-    this.isCollapsed.update(state => ({ ...state, [id]: value }));
-  }
-
-  navigateToTimelineBlock(block: TimelineBlock): void {
-    block.ancestors.forEach(ancestor => this.setCollapseState(ancestor.id, false));
-    this.setCollapseState(block.id, false);
-    runInInjectionContext(this.injector, () => {
-      afterNextRender(() => {
-        this.scroller.scrollToAnchor(block.id);
-      });
-    });
   }
 
   groupType(group: TimelineBlock[]): DivisionType | null {
@@ -50,26 +29,8 @@ export class TimelineService {
     return group.some(block => block.type !== firstType) ? null : firstType;
   }
 
-  preloadImages(group: TimelineBlock[]): void {
-    const imageURLs = group
-      .filter(block => block.hasImage)
-      .map(block => `img/divisions/${block.typeId}/${block.id}.webp`);
-    const preload = (array: string[], index: number = 0) => {
-      if (index >= array.length) return;
-      const img = new Image();
-      img.src = array[index];
-      img.onload = () => {
-        preload(array, index + 1);
-      };
-      img.onerror = () => {
-        preload(array, index + 1);
-      };
-    };
-    preload(imageURLs);
-  }
-
   timelineBlockByTime(time: number, group?: TimelineBlock[]): TimelineBlock | undefined {
-    const blocks = group || this.getTimeline();
+    const blocks = group || this.timeline;
     // A division spans the closed interval [end, start] in "years ago" space, so the
     // present (0 Ma) belongs to the youngest division. When a time falls exactly
     // on a boundary the younger division owns it, and divisions are ordered from
@@ -83,14 +44,17 @@ export class TimelineService {
   }
 
   private constructTimelineBlocks(
-    ancestors: TimelineBlock[],
+    parent: TimelineBlock | null,
     divisions: TimelineDivision[]
   ): TimelineBlock[] {
     return divisions.map(division => {
       // The data keeps the precise boundary values; only what is shown is rounded.
-      const decimals = this.boundaryDecimals(division, ancestors);
+      const decimals = this.boundaryDecimals(division, parent);
       const block: TimelineBlock = {
-        ...division,
+        type: division.type,
+        name: division.name,
+        start: division.start,
+        end: division.end,
         id: division.name.toLowerCase(),
         typeId: DIVISION_TYPE_NAME[division.type].toLowerCase(),
         typeName: DIVISION_TYPE_NAME[division.type],
@@ -100,13 +64,10 @@ export class TimelineService {
         },
         duration: this.divisionDuration(division, decimals),
         hasImage: !HAS_NO_IMAGE.includes(division),
-        ancestors,
+        parent,
         subBlocks: []
       };
-      block.subBlocks = this.constructTimelineBlocks(
-        [...block.ancestors, block],
-        division.subdivisions
-      );
+      block.subBlocks = this.constructTimelineBlocks(block, division.subdivisions);
       return block;
     });
   }
@@ -116,12 +77,20 @@ export class TimelineService {
   // single exception and keeps its full value.
   private boundaryDecimals(
     division: TimelineDivision,
-    ancestors: TimelineBlock[]
+    parent: TimelineBlock | null
   ): number | null {
     if (division.type === DivisionType.eon || division.type === DivisionType.era) return 0;
     if (division.name === HOLOCENE_NAME) return null;
-    const inCenozoic = ancestors.some(ancestor => ancestor.id === CENOZOIC_ID);
-    return inCenozoic ? 2 : 1;
+    return this.isInsideCenozoic(parent) ? 2 : 1;
+  }
+
+  private isInsideCenozoic(parent: TimelineBlock | null): boolean {
+    let current = parent;
+    while (current) {
+      if (current.id === CENOZOIC_ID) return true;
+      current = current.parent;
+    }
+    return false;
   }
 
   private roundToDecimals(value: number, decimals: number | null): number {
@@ -150,18 +119,6 @@ export class TimelineService {
         end > 0 ? 'Million Years Ago' : `${start} Million Years Ago`
       ]
     };
-  }
-
-  private constructCollapseState(
-    blocks: TimelineBlock[],
-    initial?: Record<string, boolean>
-  ): Record<string, boolean> {
-    const state = initial || {};
-    blocks.forEach(block => {
-      state[block.id] = block.type !== DivisionType.eon;
-      this.constructCollapseState(block.subBlocks, state);
-    });
-    return state;
   }
 
 }

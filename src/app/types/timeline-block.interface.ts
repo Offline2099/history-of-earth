@@ -11,6 +11,6 @@ export interface TimelineBlock extends TimelineDivisionBase {
   };
   duration: Record<TimelineDirection, string[]>;
   hasImage: boolean;
-  ancestors: TimelineBlock[];
+  parent: TimelineBlock | null;
   subBlocks: TimelineBlock[];
 }
