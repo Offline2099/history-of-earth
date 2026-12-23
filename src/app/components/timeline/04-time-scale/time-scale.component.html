@@ -44,7 +44,7 @@
   }
 
   <!-- Time Markers -->
-  @if (timeMarkerStart()) {
+  @if (timeMarkerStart() !== undefined) {
     <div
       class="marker"
       [class.interval]="timeMarkerLength() !== undefined"

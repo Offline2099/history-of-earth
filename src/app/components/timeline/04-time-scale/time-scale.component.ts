@@ -129,7 +129,7 @@ export class TimeScaleComponent {
   }
 
   calculateMarkerPosition(direction: TimelineDirection, marker: Marker, scaleRange: Range): string {
-    if (!marker.start) return '';
+    if (marker.start === undefined || marker.start === null) return '';
     const scaleRangeEnd = scaleRange.start + scaleRange.length;
     const ratio = (scaleRangeEnd - marker.start) / scaleRange.length;
     const position = direction === TimelineDirection.chronological
@@ -139,8 +139,8 @@ export class TimeScaleComponent {
   }
 
   calculateMarkerWidth(marker: Marker, scaleRange: Range): string {
-    if (!marker.start) return '';
-    if (!marker.length) return '6px';
+    if (marker.start === undefined || marker.start === null) return '';
+    if (marker.length === undefined || marker.length === 0) return '6px';
     const scaleRangeEnd = scaleRange.start + scaleRange.length;
     const markerEnd = marker.start + marker.length;
     const startPercentage = (100 * (scaleRangeEnd - marker.start)) / scaleRange.length;

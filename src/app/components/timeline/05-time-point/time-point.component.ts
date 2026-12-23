@@ -70,7 +70,7 @@ export class TimePointComponent {
   }
 
   timelineBlockForPoint(point: DescriptionElement): TimelineBlock | undefined {
-    if (!point.start) return undefined;
+    if (point.start === undefined) return undefined;
     return this.timelineService.timelineBlockByTime(point.start);
   }
 
@@ -84,7 +84,7 @@ export class TimePointComponent {
   }
 
   markerSpansOutsideParent(block: TimelineBlock | undefined, point: DescriptionElement): boolean {
-    if (!block || !point.end) return true;
+    if (!block || point.end === undefined) return true;
     const endBlock = this.timelineService.timelineBlockByTime(point.end);
     if (!endBlock) return false;
     return (

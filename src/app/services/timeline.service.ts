@@ -67,7 +67,14 @@ export class TimelineService {
 
   timelineBlockByTime(time: number, group?: TimelineBlock[]): TimelineBlock | undefined {
     const blocks = group || this.getTimeline();
-    const block = blocks.find(block => block.start >= time && block.end < time);
+    // A division spans the closed interval [end, start] in "years ago" space, so the
+    // present (0 Ma) belongs to the youngest division. When a time falls exactly
+    // on a boundary the younger division owns it, and divisions are ordered from
+    // oldest to youngest - hence the last matching block wins.
+    let block: TimelineBlock | undefined;
+    for (const candidate of blocks) {
+      if (candidate.end <= time && time <= candidate.start) block = candidate;
+    }
     if (!block || !block.subBlocks.length) return block;
     return this.timelineBlockByTime(time, block.subBlocks);
   }
