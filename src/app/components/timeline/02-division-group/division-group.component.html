@@ -1,14 +1,10 @@
-@for (block of group(); track block.id) {
+@for (block of blocks(); track block.id) {
 
   <!-- Timeline Division Start Time -->
-  @if (
-    block.type === DivisionType.eon
-      ? direction() === Direction.chronological || $first
-      : direction() === Direction.chronological && !$first
-  ) {
+  @if (block.type === DivisionType.eon || !$first) {
     <ng-template
       [ngTemplateOutlet]="boundary"
-      [ngTemplateOutletContext]="{ text: block.boundary.start }"
+      [ngTemplateOutletContext]="{ text: leadingBoundaryText(block) }"
     />
   }
 
@@ -114,14 +110,10 @@
   </div>
 
   <!-- Timeline Division End Time -->
-  @if (
-    block.type === DivisionType.eon
-      ? direction() === Direction.inverse || $last
-      : direction() === Direction.inverse && !$last
-  ) {
+  @if (block.type === DivisionType.eon && $last) {
     <ng-template
       [ngTemplateOutlet]="boundary"
-      [ngTemplateOutletContext]="{ text: block.boundary.end }"
+      [ngTemplateOutletContext]="{ text: trailingBoundaryText(block) }"
     />
   }
 }

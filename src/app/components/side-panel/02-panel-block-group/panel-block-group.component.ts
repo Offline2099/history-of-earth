@@ -1,4 +1,4 @@
-import { Component, inject, input, model, linkedSignal } from '@angular/core';
+import { Component, computed, inject, input, model, linkedSignal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
@@ -10,14 +10,12 @@ import { ScreenService } from '../../../services/screen.service';
 
 @Component({
   selector: 'app-panel-block-group',
-  host: { '[class.reversed]': 'direction() === Direction.inverse' },
   imports: [NgClass],
   templateUrl: './panel-block-group.component.html',
   styleUrl: './panel-block-group.component.scss'
 })
 export class PanelBlockGroupComponent {
 
-  readonly Direction = TimelineDirection;
   readonly DivisionType = DivisionType;
 
   private timelineBuilder = inject(TimelineBuilderService);
@@ -30,6 +28,15 @@ export class PanelBlockGroupComponent {
   isPanelOpen = model.required<boolean>();
 
   isMobile = this.screenService.isMobile;
+
+  // The inverse direction reverses the order of the entries. They are rendered
+  // in reverse order instead of reversing the flex direction, so that the stack
+  // stays anchored at the top and an expanded entry pushes the entries below it
+  // down instead of pushing the entries above it up.
+  blocks = computed<TimelineBlock[]>(() => {
+    const blocks = this.group();
+    return this.direction() === TimelineDirection.inverse ? [...blocks].reverse() : blocks;
+  });
   // The panel keeps its own collapse state: opening an entry in the menu must not
   // open the same division on the page. Jumping to an entry is what expands the
   // page - that is handled by the navigator.

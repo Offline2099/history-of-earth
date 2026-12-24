@@ -25,7 +25,6 @@ const DIRECTION_BUTTONS = [
 })
 export class TimelineComponent {
 
-  readonly TimelineDirection = TimelineDirection;
   readonly DIRECTION_BUTTONS = DIRECTION_BUTTONS;
 
   private screenService = inject(ScreenService);
@@ -36,6 +35,10 @@ export class TimelineComponent {
   isDesktop = this.screenService.isDesktop;
   isAnimated = signal(true);
   frameId: number | null = null;
+
+  isInverse(): boolean {
+    return this.direction() === TimelineDirection.inverse;
+  }
 
   setDirection(direction: TimelineDirection): void {
     if (this.direction() === direction) return;

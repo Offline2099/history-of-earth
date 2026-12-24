@@ -5,9 +5,6 @@
   flex-direction: column;
   width: 100%;
   overflow-x: hidden;
-  &.reversed {
-    flex-direction: column-reverse;
-  }
 }
 
 //=============================================================================

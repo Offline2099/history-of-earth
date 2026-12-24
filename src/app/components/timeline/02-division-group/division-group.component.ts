@@ -1,4 +1,4 @@
-import { Component, Signal, inject, input } from '@angular/core';
+import { Component, Signal, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap, of } from 'rxjs';
@@ -17,14 +17,12 @@ import { ScreenService } from '../../../services/screen.service';
 
 @Component({
   selector: 'app-division-group',
-  host: { '[class.reversed]': 'this.direction() === Direction.inverse' },
   imports: [NgTemplateOutlet, TimeScaleComponent, DescriptionComponent],
   templateUrl: './division-group.component.html',
   styleUrl: './division-group.component.scss'
 })
 export class DivisionGroupComponent {
 
-  readonly Direction = TimelineDirection;
   readonly DivisionType = DivisionType;
 
   private timelineBuilder = inject(TimelineBuilderService);
@@ -38,6 +36,15 @@ export class DivisionGroupComponent {
 
   isCollapsed = this.timelineState.isCollapsed;
   descriptions = this.getDescriptions(this.group);
+
+  // The inverse direction reverses the order of the divisions. The blocks are
+  // rendered in reverse order instead of reversing the flex direction, so that
+  // the stack stays anchored at the top: an expanded block then pushes the
+  // blocks below it down instead of pushing the blocks above it up.
+  blocks = computed<TimelineBlock[]>(() => {
+    const blocks = this.group();
+    return this.direction() === TimelineDirection.inverse ? [...blocks].reverse() : blocks;
+  });
 
   isDesktop = this.screenService.isDesktop;
   isMobile = this.screenService.isMobile;
@@ -60,6 +67,17 @@ export class DivisionGroupComponent {
 
   toggleBlock(id: string): void {
     this.timelineState.toggle(id);
+  }
+
+  // The boundary markers sit before and after a division. In the inverse
+  // direction the divisions are rendered in reverse order, so the boundary
+  // above a division is its end and the boundary below it is its start.
+  leadingBoundaryText(block: TimelineBlock): string {
+    return this.direction() === TimelineDirection.inverse ? block.boundary.end : block.boundary.start;
+  }
+
+  trailingBoundaryText(block: TimelineBlock): string {
+    return this.direction() === TimelineDirection.inverse ? block.boundary.start : block.boundary.end;
   }
 
   toggleLabel(block: TimelineBlock): string {

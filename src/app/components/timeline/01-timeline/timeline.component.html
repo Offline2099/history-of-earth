@@ -18,12 +18,14 @@
 <div
   class="timeline-wrapper"
   [ngClass]="{
-    'reversed': direction() === TimelineDirection.inverse,
     'fading-in': isAnimated()
   }"
 >
   <div class="image-wrapper">
-    <img src="img/timeline/timeline-start.webp" alt="" />
+    <img
+      [src]="isInverse() ? 'img/timeline/timeline-end.webp' : 'img/timeline/timeline-start.webp'"
+      alt=""
+    />
   </div>
   @if (isDesktop()) {
     <app-time-scale [direction]="direction()" />
@@ -33,6 +35,9 @@
     <app-time-scale [direction]="direction()" />
   }
   <div class="image-wrapper">
-    <img src="img/timeline/timeline-end.webp" alt="" />
+    <img
+      [src]="isInverse() ? 'img/timeline/timeline-start.webp' : 'img/timeline/timeline-end.webp'"
+      alt=""
+    />
   </div>
 </div>

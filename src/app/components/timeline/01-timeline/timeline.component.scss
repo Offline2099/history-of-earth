@@ -85,9 +85,6 @@ button {
   &.fading-in {
     animation: fade-in 1s both;
   }
-  &.reversed {
-    flex-direction: column-reverse;
-  }
 }
 
 //=============================================================================
