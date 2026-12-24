@@ -28,21 +28,48 @@ export class TimelineNavigatorService {
     runInInjectionContext(this.injector, () => {
       afterNextRender(() => {
         this.scrollToBlock(block);
-        // The page is still settling when the first jump happens: the web fonts
-        // and the images arrive after the first paint and change the height of the
-        // text above the division, which moves it. Scroll to it again once
-        // everything has arrived.
-        this.document.defaultView?.addEventListener(
-          'load',
-          () => this.scrollToBlock(block),
-          { once: true }
-        );
+        this.keepBlockInPlace(block);
       });
     });
   }
 
   private scrollToBlock(block: TimelineBlock): void {
     this.scroller.scrollToAnchor(block.id);
+  }
+
+  /**
+   * The page is still filling up when the first jump happens: the descriptions
+   * are fetched and the images arrive after the first paint and change the height
+   * of everything above the division, which moves it. Keep scrolling to the
+   * division while the page grows, and let go as soon as it has settled.
+   */
+  private keepBlockInPlace(block: TimelineBlock): void {
+    const view = this.document.defaultView;
+    if (!view) return;
+    let height = -1;
+    let stable = 0;
+    const stop = () => {
+      observer.disconnect();
+      view.clearTimeout(timeout);
+      view.removeEventListener('wheel', stop);
+      view.removeEventListener('touchstart', stop);
+      view.removeEventListener('keydown', stop);
+    };
+    const observer = new ResizeObserver(() => {
+      const current = this.document.documentElement.scrollHeight;
+      if (current === height) {
+        if (++stable >= 3) stop();
+        return;
+      }
+      height = current;
+      stable = 0;
+      this.scrollToBlock(block);
+    });
+    observer.observe(this.document.documentElement);
+    const timeout = view.setTimeout(stop, 5000);
+    view.addEventListener('wheel', stop, { once: true });
+    view.addEventListener('touchstart', stop, { once: true });
+    view.addEventListener('keydown', stop, { once: true });
   }
 
   preloadImages(group: TimelineBlock[]): void {
