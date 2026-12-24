@@ -1,6 +1,6 @@
 import {
   Component, Injector, inject, runInInjectionContext, afterNextRender,
-  ElementRef, viewChild, signal, input, computed
+  ElementRef, viewChild, signal, input, computed, effect, DOCUMENT
 } from '@angular/core';
 import { NgStyle } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
@@ -27,6 +27,7 @@ export class TimePointComponent {
 
   private injector = inject(Injector);
   private element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private document = inject(DOCUMENT);
   private timelineBuilder = inject(TimelineBuilderService);
   private screenService = inject(ScreenService);
   private tooltipService = inject(TooltipService);
@@ -47,6 +48,19 @@ export class TimePointComponent {
   isMarkerWithinParent = computed(() =>
     !this.markerSpansOutsideParent(this.block(), this.point())
   );
+
+  constructor() {
+    // The tooltip is an overlay, but it is rendered inside the description text,
+    // where the stacking context of the timeline content caps its z-index: the
+    // neighbouring division is then painted over it. Moving the tooltip into the
+    // body puts it into the root stacking context, where it stays on top.
+    effect(() => {
+      const tooltip = this.tooltip()?.nativeElement;
+      if (tooltip && tooltip.parentElement !== this.document.body) {
+        this.document.body.appendChild(tooltip);
+      }
+    });
+  }
 
   clipPaths = computed(() => this.constructClipPaths(this.direction(), this.block()));
 

@@ -378,6 +378,9 @@
 
 .subdivisions-container {
   display: flex;
+  // The z-index is what keeps the division backgrounds in place: the dark base
+  // gradient of a nested division is a z-index -1 pseudo element, and this
+  // stacking context keeps it above the translucent tint of its parent.
   z-index: 1;
   width: min(1180px, 100% - 20px);
   margin-bottom: 20px;
