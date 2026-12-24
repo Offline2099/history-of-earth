@@ -2,8 +2,7 @@ import {
   Component, Injector, inject, runInInjectionContext, afterNextRender,
   ElementRef, viewChild, signal, input, computed, effect, DOCUMENT
 } from '@angular/core';
-import { NgStyle } from '@angular/common';
-import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
+import { NgStyle } from '@angular/common';import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { getAncestors } from '../../../helpers/timeline-block.helper';
 import { DescriptionElement } from '../../../types/description.types';
@@ -12,6 +11,9 @@ import { TimelineBuilderService } from '../../../services/timeline-builder.servi
 import { ScreenService } from '../../../services/screen.service';
 import { TooltipService } from '../../../services/tooltip.service';
 
+// Height of the connector curve in the tooltip, in svg user units.
+const CONNECTOR_HEIGHT = 72;
+
 @Component({
   selector: '[app-time-point]',
   host: {
@@ -19,7 +21,7 @@ import { TooltipService } from '../../../services/tooltip.service';
     '(mouseleave)': 'onMouseLeave()',
     '(window:scroll)': 'onScroll()'
   },
-  imports: [NgStyle, TimeScaleComponent],
+  imports: [TimeScaleComponent],
   templateUrl: './time-point.component.html',
   styleUrl: './time-point.component.scss'
 })
@@ -62,7 +64,7 @@ export class TimePointComponent {
     });
   }
 
-  clipPaths = computed(() => this.constructClipPaths(this.direction(), this.block()));
+  connectorPaths = computed(() => this.constructConnectorPaths(this.block()));
 
   onMouseEnter() {
     if (!this.isDesktop()) return;
@@ -105,10 +107,10 @@ export class TimePointComponent {
     return endBlock.parent !== block.parent;
   }
 
-  constructClipPaths(direction: TimelineDirection, block?: TimelineBlock): Record<string, string> {
+  constructConnectorPaths(block?: TimelineBlock): Record<string, string> {
     if (!block) return {};
-    return getAncestors(block).reduce((acc, block) => {
-      acc[block.id] = this.constructClipPath(block, direction);
+    return getAncestors(block).reduce((acc, ancestor) => {
+      acc[ancestor.id] = this.constructConnectorPath(ancestor);
       return acc;
     }, {} as Record<string, string>);
   }
@@ -117,16 +119,33 @@ export class TimePointComponent {
     return getAncestors(block);
   }
 
-  constructClipPath(block: TimelineBlock, direction: TimelineDirection): string {
+  /**
+   * The connector between two levels of the tooltip: the filled shape that
+   * shows which part of the upper level belongs to the division of the lower
+   * one. The upper edge spans the division inside its parent, the lower edge
+   * the whole width of the parent. Both sides leave their level at a right
+   * angle and curve into the next one.
+   */
+  constructConnectorPath(block: TimelineBlock): string {
     const parent = block.parent;
     const parentStart = parent?.start || this.timelineBuilder.build()[0].start;
     const parentEnd = parent?.end || 0;
     const parentLength = parentStart - parentEnd;
     const start = (parentStart - block.start) / parentLength;
     const end = (parentStart - block.end) / parentLength;
-    return direction === TimelineDirection.chronological
-      ? `polygon(${100 * start}% 0, ${100 * end}% 0, 100% 100%, 0% 100%)`
-      : `polygon(${100 * (1 - end)}% 0, ${100 * (1 - start)}% 0, 100% 100%, 0% 100%)`;
+    const inverse = this.direction() === TimelineDirection.inverse;
+    const left = inverse ? 100 * (1 - end) : 100 * start;
+    const right = inverse ? 100 * (1 - start) : 100 * end;
+    const height = CONNECTOR_HEIGHT;
+    const control = height / 2;
+    return [
+      `M ${left} 0`,
+      `L ${right} 0`,
+      `C ${right} ${control} ${100} ${height - control} ${100} ${height}`,
+      `L 0 ${height}`,
+      `C 0 ${height - control} ${left} ${control} ${left} 0`,
+      'Z'
+    ].join(' ');
   }
 
 }

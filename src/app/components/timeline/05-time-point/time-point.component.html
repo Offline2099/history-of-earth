@@ -12,10 +12,14 @@
     />
     @for (ancestor of ancestors(block()!); track ancestor.id) {
       @if (!(markerLength() && !isMarkerWithinParent() && $last)) {
-        <div
-          class="trapezoid background-{{ ancestor.id }}"
-          [ngStyle]="{ 'clip-path': clipPaths()[ancestor.id] }"
-        ></div>
+        <svg
+          class="connector"
+          viewBox="0 0 100 72"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path class="background-{{ ancestor.id }}" [attr.d]="connectorPaths()[ancestor.id]" />
+        </svg>
         <app-time-scale
           [direction]="direction()"
           [block]="ancestor"
