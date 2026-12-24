@@ -1,8 +1,8 @@
 import { Component, inject, input } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
-import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { PanelBlockGroupComponent } from '../02-panel-block-group/panel-block-group.component';
+import { TimelineStateService } from '../../../services/timeline-state.service';
 
 @Component({
   selector: 'app-side-panel',
@@ -14,9 +14,10 @@ import { PanelBlockGroupComponent } from '../02-panel-block-group/panel-block-gr
 export class SidePanelComponent {
 
   private scroller = inject(ViewportScroller);
+  private timelineState = inject(TimelineStateService);
 
   timeline = input.required<TimelineBlock[]>();
-  direction = input.required<TimelineDirection>();
+  direction = this.timelineState.direction;
 
   verticalOffset = 0;
   isPanelOpen = false;

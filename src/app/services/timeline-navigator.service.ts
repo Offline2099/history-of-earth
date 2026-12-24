@@ -1,5 +1,5 @@
-import { 
-  Service, Injector, inject, runInInjectionContext, afterNextRender
+import {
+  Service, Injector, inject, runInInjectionContext, afterNextRender, DOCUMENT
 } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
 import { TimelineBlock } from '../types/timeline-block.interface';
@@ -13,6 +13,7 @@ import { TimelineStateService } from './timeline-state.service';
 export class TimelineNavigatorService {
 
   private injector = inject(Injector);
+  private document = inject(DOCUMENT);
   private scroller = inject(ViewportScroller);
   private timelineState = inject(TimelineStateService);
 
@@ -26,9 +27,22 @@ export class TimelineNavigatorService {
     this.timelineState.setCollapsed(block.id, false);
     runInInjectionContext(this.injector, () => {
       afterNextRender(() => {
-        this.scroller.scrollToAnchor(block.id);
+        this.scrollToBlock(block);
+        // The page is still settling when the first jump happens: the web fonts
+        // and the images arrive after the first paint and change the height of the
+        // text above the division, which moves it. Scroll to it again once
+        // everything has arrived.
+        this.document.defaultView?.addEventListener(
+          'load',
+          () => this.scrollToBlock(block),
+          { once: true }
+        );
       });
     });
+  }
+
+  private scrollToBlock(block: TimelineBlock): void {
+    this.scroller.scrollToAnchor(block.id);
   }
 
   preloadImages(group: TimelineBlock[]): void {

@@ -5,6 +5,7 @@ import { DivisionType } from '../../../constants/timeline-structure/division-typ
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { TimelineBuilderService } from '../../../services/timeline-builder.service';
 import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
+import { TimelineLinkService } from '../../../services/timeline-link.service';
 import { DescriptionService } from '../../../services/description.service';
 import { ScreenService } from '../../../services/screen.service';
 
@@ -20,6 +21,7 @@ export class PanelBlockGroupComponent {
 
   private timelineBuilder = inject(TimelineBuilderService);
   private timelineNavigator = inject(TimelineNavigatorService);
+  private timelineLink = inject(TimelineLinkService);
   private descriptionService = inject(DescriptionService);
   private screenService = inject(ScreenService);
 
@@ -68,7 +70,9 @@ export class PanelBlockGroupComponent {
 
   navigateToBlock(block: TimelineBlock): void {
     this.isPanelOpen.set(false);
-    this.timelineNavigator.navigateToTimelineBlock(block);
+    // The division goes into the address bar, which jumps to it - the same way
+    // as a link that was copied from another browser.
+    this.timelineLink.linkToBlock(block);
   }
 
   preloadContent(group: TimelineBlock[]): void {

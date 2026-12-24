@@ -5,12 +5,13 @@ import { switchMap, of } from 'rxjs';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
-import { getAncestors } from '../../../helpers/timeline-block.helper';
 import { DescriptionList } from '../../../types/description.types';
 import { DescriptionComponent } from '../03-description/description.component';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
 import { TimelineBuilderService } from '../../../services/timeline-builder.service';
 import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
+import { getAncestors } from '../../../helpers/timeline-block.helper';
+import { TimelineLinkService } from '../../../services/timeline-link.service';
 import { TimelineStateService } from '../../../services/timeline-state.service';
 import { DescriptionService } from '../../../services/description.service';
 import { ScreenService } from '../../../services/screen.service';
@@ -27,6 +28,7 @@ export class DivisionGroupComponent {
 
   private timelineBuilder = inject(TimelineBuilderService);
   private timelineNavigator = inject(TimelineNavigatorService);
+  private timelineLink = inject(TimelineLinkService);
   private timelineState = inject(TimelineStateService);
   private descriptionService = inject(DescriptionService);
   private screenService = inject(ScreenService);
@@ -94,7 +96,7 @@ export class DivisionGroupComponent {
   }
 
   navigateToBlock(block: TimelineBlock): void {
-    this.timelineNavigator.navigateToTimelineBlock(block);
+    this.timelineLink.linkToBlock(block);
   }
 
 }

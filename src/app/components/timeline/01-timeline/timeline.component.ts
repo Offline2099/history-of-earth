@@ -1,10 +1,13 @@
-import { Component, inject, input, model, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
-import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { DivisionGroupComponent } from '../02-division-group/division-group.component';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
 import { ScreenService } from '../../../services/screen.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
+import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
+import { TimelineStateService } from '../../../services/timeline-state.service';
 
 const DIRECTION_BUTTONS = [
   {
@@ -28,13 +31,23 @@ export class TimelineComponent {
   readonly DIRECTION_BUTTONS = DIRECTION_BUTTONS;
 
   private screenService = inject(ScreenService);
+  private timelineBuilder = inject(TimelineBuilderService);
+  private timelineNavigator = inject(TimelineNavigatorService);
+  private timelineState = inject(TimelineStateService);
+  private route = inject(ActivatedRoute);
 
-  timeline = input.required<TimelineBlock[]>();
-  direction = model.required<TimelineDirection>();
+  timeline = this.timelineBuilder.build();
+  direction = this.timelineState.direction;
 
   isDesktop = this.screenService.isDesktop;
   isAnimated = signal(true);
   frameId: number | null = null;
+
+  constructor() {
+    // A fragment in the address bar is a link to a division: it opens and
+    // scrolls to it, exactly like the quick navigation panel does.
+    this.route.fragment.subscribe(fragment => this.jumpTo(fragment));
+  }
 
   isInverse(): boolean {
     return this.direction() === TimelineDirection.inverse;
@@ -49,6 +62,13 @@ export class TimelineComponent {
       this.isAnimated.set(true);
       this.frameId = null;
     });
+  }
+
+  private jumpTo(fragment: string | null): void {
+    if (!fragment) return;
+    const block = this.timelineBuilder.timelineBlockById(fragment);
+    if (!block) return;
+    this.timelineNavigator.navigateToTimelineBlock(block);
   }
 
 }

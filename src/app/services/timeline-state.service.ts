@@ -1,21 +1,26 @@
-import { Service, computed, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { DivisionType } from '../constants/timeline-structure/division-type.enum';
+import { TimelineDirection } from '../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../types/timeline-block.interface';
+import { TimelineBuilderService } from './timeline-builder.service';
 
 /**
- * Which divisions are collapsed. One state for the whole app, so the timeline and
- * the side panel always agree on what is open.
+ * The state of the timeline: which divisions are collapsed and in which
+ * direction the timeline is read. One state for the whole app, so every view
+ * agrees on what is open and on which way round it is.
  */
 @Service()
 export class TimelineStateService {
 
-  private readonly state = signal<Record<string, boolean>>({});
+  private readonly timelineBuilder = inject(TimelineBuilderService);
+
+  private readonly state = signal<Record<string, boolean>>(
+    this.constructCollapseState(this.timelineBuilder.build())
+  );
 
   readonly isCollapsed = computed(() => this.state());
 
-  initialize(blocks: TimelineBlock[]): void {
-    this.state.set(this.constructCollapseState(blocks));
-  }
+  readonly direction = signal<TimelineDirection>(TimelineDirection.chronological);
 
   setCollapsed(id: string, value: boolean): void {
     this.state.update(state => ({ ...state, [id]: value }));

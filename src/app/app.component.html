@@ -9,10 +9,10 @@
 </div>
 
 <!-- Timeline -->
-<app-timeline [timeline]="timeline" [(direction)]="direction" />
+<router-outlet />
 
 <!-- Side Panel -->
-<app-side-panel [timeline]="timeline" [direction]="direction" />
+<app-side-panel [timeline]="timeline" />
 
 <!-- Footer -->
 <footer>

@@ -3,7 +3,7 @@ import { NgStyle } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { TimelineBuilderService } from '../../../services/timeline-builder.service';
-import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
+import { TimelineLinkService } from '../../../services/timeline-link.service';
 
 interface Range {
   start: number;
@@ -42,7 +42,7 @@ export class TimeScaleComponent {
   readonly Direction = TimelineDirection;
 
   private timelineBuilder = inject(TimelineBuilderService);
-  private timelineNavigator = inject(TimelineNavigatorService);
+  private timelineLink = inject(TimelineLinkService);
 
   direction = input.required<TimelineDirection>();
   block = input<TimelineBlock>();
@@ -151,7 +151,7 @@ export class TimeScaleComponent {
   }
 
   navigateToBlock(block: TimelineBlock): void {
-    this.timelineNavigator.navigateToTimelineBlock(block);
+    this.timelineLink.linkToBlock(block);
   }
 
   jumpLabel(block: TimelineBlock): string {
