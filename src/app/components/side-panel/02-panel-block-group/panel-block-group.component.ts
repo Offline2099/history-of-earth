@@ -1,11 +1,10 @@
-import { Component, inject, input, model } from '@angular/core';
+import { Component, inject, input, model, linkedSignal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { TimelineBuilderService } from '../../../services/timeline-builder.service';
 import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
-import { TimelineStateService } from '../../../services/timeline-state.service';
 import { DescriptionService } from '../../../services/description.service';
 import { ScreenService } from '../../../services/screen.service';
 
@@ -23,7 +22,6 @@ export class PanelBlockGroupComponent {
 
   private timelineBuilder = inject(TimelineBuilderService);
   private timelineNavigator = inject(TimelineNavigatorService);
-  private timelineState = inject(TimelineStateService);
   private descriptionService = inject(DescriptionService);
   private screenService = inject(ScreenService);
 
@@ -32,14 +30,24 @@ export class PanelBlockGroupComponent {
   isPanelOpen = model.required<boolean>();
 
   isMobile = this.screenService.isMobile;
-  isCollapsed = this.timelineState.isCollapsed;
+  // The panel keeps its own collapse state: opening an entry in the menu must not
+  // open the same division on the page. Jumping to an entry is what expands the
+  // page - that is handled by the navigator.
+  isCollapsed = linkedSignal(() => this.constructCollapseState(this.group()));
 
   ngAfterViewInit(): void {
     this.preloadContent(this.group());
   }
 
+  constructCollapseState(group: TimelineBlock[]): Record<string, boolean> {
+    return group.reduce((acc, block) => {
+      acc[block.id] = block.type !== DivisionType.eon;
+      return acc;
+    }, {} as Record<string, boolean>);
+  }
+
   toggleBlock(id: string): void {
-    this.timelineState.toggle(id);
+    this.isCollapsed.update(state => ({ ...state, [id]: !state[id] }));
   }
 
   toggleLabel(block: TimelineBlock): string {
