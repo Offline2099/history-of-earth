@@ -29,6 +29,34 @@ export class TimelineBuilderService {
     return group.some(block => block.type !== firstType) ? null : firstType;
   }
 
+  timelineBlockById(id: string): TimelineBlock | undefined {
+    const search = (blocks: TimelineBlock[]): TimelineBlock | undefined => {
+      for (const block of blocks) {
+        if (block.id === id) return block;
+        const found = search(block.subBlocks);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    return search(this.timeline);
+  }
+
+  /**
+   * The ancestors of a block, from the root eon down to its direct parent.
+   *
+   * Derived on demand from the parent link, so a block never has to carry a copy
+   * of its own ancestry.
+   */
+  ancestors(block: TimelineBlock): TimelineBlock[] {
+    const ancestors: TimelineBlock[] = [];
+    let current = block.parent;
+    while (current) {
+      ancestors.unshift(current);
+      current = current.parent;
+    }
+    return ancestors;
+  }
+
   timelineBlockByTime(time: number, group?: TimelineBlock[]): TimelineBlock | undefined {
     const blocks = group || this.timeline;
     // A division spans the closed interval [end, start] in "years ago" space, so the

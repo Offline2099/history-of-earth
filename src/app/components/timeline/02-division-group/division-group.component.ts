@@ -10,7 +10,6 @@ import { DescriptionComponent } from '../03-description/description.component';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
 import { TimelineBuilderService } from '../../../services/timeline-builder.service';
 import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
-import { getAncestors } from '../../../helpers/timeline-block.helper';
 import { TimelineLinkService } from '../../../services/timeline-link.service';
 import { TimelineStateService } from '../../../services/timeline-state.service';
 import { DescriptionService } from '../../../services/description.service';
@@ -92,7 +91,7 @@ export class DivisionGroupComponent {
   }
 
   ancestors(block: TimelineBlock): TimelineBlock[] {
-    return getAncestors(block);
+    return this.timelineBuilder.ancestors(block);
   }
 
   navigateToBlock(block: TimelineBlock): void {

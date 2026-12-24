@@ -4,7 +4,6 @@ import {
 } from '@angular/core';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
-import { getAncestors } from '../../../helpers/timeline-block.helper';
 import { DescriptionElement } from '../../../types/description.types';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
 import { TimelineBuilderService } from '../../../services/timeline-builder.service';
@@ -109,14 +108,14 @@ export class TimePointComponent {
 
   constructConnectorPaths(block?: TimelineBlock): Record<string, string> {
     if (!block) return {};
-    return getAncestors(block).reduce((acc, ancestor) => {
+    return this.timelineBuilder.ancestors(block).reduce((acc, ancestor) => {
       acc[ancestor.id] = this.constructConnectorPath(ancestor);
       return acc;
     }, {} as Record<string, string>);
   }
 
   ancestors(block: TimelineBlock): TimelineBlock[] {
-    return getAncestors(block);
+    return this.timelineBuilder.ancestors(block);
   }
 
   /**
