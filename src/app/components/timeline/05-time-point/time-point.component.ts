@@ -2,7 +2,7 @@ import {
   Component, Injector, inject, runInInjectionContext, afterNextRender,
   ElementRef, viewChild, signal, input, computed, effect, DOCUMENT
 } from '@angular/core';
-import { NgStyle } from '@angular/common';import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
+import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { getAncestors } from '../../../helpers/timeline-block.helper';
 import { DescriptionElement } from '../../../types/description.types';
