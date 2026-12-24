@@ -142,7 +142,7 @@
       "elements": [
         "A rapid cooling occurs about ",
         { "type": 2, "text": "33.5 million years ago", "start": 33.5 },
-        ". An ice sheet forms in Antarctica and continues to grow until it covers the entire continent. Sea level drops by 105 meters. The climate remains relatively cold until about ",
+        ". The East Antarctic Ice Sheet, formed around 34 million years ago, continues to grow until it covers the entire continent. Sea level drops by 105 meters. The climate remains relatively cold until about ",
         { "type": 2, "text": "25 million years ago", "start": 25 },
         ", when it temporarily becomes warmer."
       ]
