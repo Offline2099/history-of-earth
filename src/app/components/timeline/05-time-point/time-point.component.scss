@@ -40,5 +40,9 @@
   display: block;
   width: 100%;
   height: 72px;
+  // The band overlaps the level above it by the same 22px the trapezoid did
+  // (it was scaled up from 50px around its bottom edge), so that the scale
+  // labels sit on the band instead of on a bare strip of background.
+  margin-top: -22px;
   opacity: .5;
 }
