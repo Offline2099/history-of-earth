@@ -1,0 +1,162 @@
+{
+  "incremental": true,
+  "includes": [
+    "**/*.{ts,js,html,scss,css,json,md}"
+  ],
+  "excludes": [
+    "**/node_modules",
+    "**/dist",
+    "**/.angular",
+    "**/coverage",
+    "analysis-report.md"
+  ],
+  "typescript": {
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "useTabs": false,
+    "newLineKind": "crlf",
+    "quoteStyle": "preferSingle",
+    "semicolons": "always",
+    "trailingCommas": "never",
+    "arrowFunction.useParentheses": "preferNone",
+    "operatorPosition": "sameLine",
+    "bracePosition": "sameLine",
+    "singleBodyPosition": "sameLine",
+    "nextControlFlowPosition": "sameLine",
+    "preferHanging": false,
+    "quoteProps": "asNeeded",
+    "blockPadding": "remove",
+    "classDeclaration.blockPadding": "always",
+    "classExpression.blockPadding": "always",
+    "module.sortImportDeclarations": "caseInsensitive",
+    "module.sortExportDeclarations": "maintain",
+    "importDeclaration.sortNamedImports": "maintain",
+    "exportDeclaration.sortNamedExports": "maintain",
+    "useBraces": "maintain",
+    "conditionalExpression.operatorPosition": "nextLine",
+    "conditionalType.operatorPosition": "nextLine",
+    "unionAndIntersectionType.operatorPosition": "nextLine",
+    "module.importGroupsNewlinesBetween": "never",
+    "module.importGroups": [
+      {
+        "match": {
+          "pattern": "@angular/**"
+        }
+      },
+      {
+        "match": "external"
+      },
+      {
+        "match": [
+          {
+            "pattern": "**/constants/**"
+          },
+          {
+            "pattern": "**/*.enum"
+          },
+          {
+            "pattern": "./app.routes"
+          },
+          {
+            "pattern": "./app/app.config"
+          },
+          {
+            "pattern": "./eons"
+          },
+          {
+            "pattern": "./eras"
+          },
+          {
+            "pattern": "./periods"
+          },
+          {
+            "pattern": "./epochs"
+          }
+        ]
+      },
+      {
+        "match": [
+          {
+            "pattern": "**/types/**"
+          },
+          {
+            "pattern": "**/*.interface"
+          },
+          {
+            "pattern": "**/*.types"
+          }
+        ]
+      },
+      {
+        "match": [
+          {
+            "pattern": "**/*.pipe"
+          },
+          {
+            "pattern": "**/*.directive"
+          },
+          {
+            "pattern": "**/pipes/**"
+          },
+          {
+            "pattern": "**/directives/**"
+          }
+        ]
+      },
+      {
+        "match": [
+          {
+            "pattern": "**/*.component"
+          },
+          {
+            "pattern": "**/components/**"
+          }
+        ]
+      },
+      {
+        "match": [
+          {
+            "pattern": "**/*.service"
+          },
+          {
+            "pattern": "**/services/**"
+          }
+        ]
+      }
+    ]
+  },
+  "malva": {
+    "printWidth": 100,
+    "indentWidth": 2,
+    "useTabs": false,
+    "lineBreak": "crlf",
+    "quotes": "preferSingle",
+    "omitNumberLeadingZero": true
+  },
+  "markup": {
+    "printWidth": 100,
+    "indentWidth": 2,
+    "useTabs": false,
+    "lineBreak": "crlf",
+    "quotes": "double",
+    "preferAttrsSingleLine": true
+  },
+  "json": {
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "newLineKind": "auto",
+    "packageJson.applyConventions": false
+  },
+  "markdown": {
+    "lineWidth": 100,
+    "newLineKind": "auto",
+    "textWrap": "maintain"
+  },
+  "plugins": [
+    "npm:@dprint/typescript@0.104.2",
+    "npm:@dprint/json@0.28.3",
+    "npm:@dprint/markdown@0.31.1",
+    "npm:dprint-plugin-malva@0.16.2",
+    "npm:dprint-plugin-markup@0.28.0"
+  ]
+}

@@ -1,6 +1,6 @@
 import { DivisionType } from '../timeline-structure/division-type.enum';
-import { TimelineDivision } from '../../types/timeline-division.interface';
 import * as Era from './eras';
+import { TimelineDivision } from '../../types/timeline-division.interface';
 
 export const Hadean: TimelineDivision = {
   type: DivisionType.eon,

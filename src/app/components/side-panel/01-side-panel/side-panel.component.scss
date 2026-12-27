@@ -67,8 +67,10 @@ $side-panel-width: 600px;
   border-left: 4px solid $border-accent-dark;
   background: repeating-linear-gradient(
     -45deg,
-    $bg-dark 0, $bg-dark 10px,
-    $bg-medium 11px, $bg-medium 12px
+    $bg-dark 0,
+    $bg-dark 10px,
+    $bg-medium 11px,
+    $bg-medium 12px
   );
   transition: .4s;
   overflow-y: scroll;

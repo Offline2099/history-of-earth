@@ -1,7 +1,12 @@
-import {
-  Service, Injector, inject, runInInjectionContext, afterNextRender, DOCUMENT
-} from '@angular/core';
 import { ViewportScroller } from '@angular/common';
+import {
+  Service,
+  Injector,
+  inject,
+  runInInjectionContext,
+  afterNextRender,
+  DOCUMENT
+} from '@angular/core';
 import { TimelineBlock } from '../types/timeline-block.interface';
 import { TimelineStateService } from './timeline-state.service';
 
@@ -76,7 +81,7 @@ export class TimelineNavigatorService {
     const imageURLs = group
       .filter(block => block.hasImage)
       .map(block => `img/divisions/${block.typeId}/${block.id}.webp`);
-    const preload = (array: string[], index: number = 0) => {
+    const preload = (array: string[], index = 0) => {
       if (index >= array.length) return;
       const img = new Image();
       img.src = array[index];

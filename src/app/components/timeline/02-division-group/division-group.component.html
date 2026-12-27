@@ -1,5 +1,4 @@
 @for (block of blocks(); track block.id) {
-
   <!-- Timeline Division Start Time -->
   @if (block.type === DivisionType.eon || !$first) {
     <ng-template
@@ -14,7 +13,6 @@
     class="division-container type-{{ block.typeId }} background-{{ block.id }}"
     [class.collapsed]="isCollapsed()[block.id]"
   >
-
     <!-- Timeline Division Header -->
     @if (block.type !== DivisionType.eon && (isDesktop() || isCollapsed()[block.id])) {
       <div class="division-header">
@@ -25,10 +23,11 @@
           [attr.aria-expanded]="!isCollapsed()[block.id]"
           [attr.aria-controls]="block.id"
           (click)="toggleBlock(block.id)"
-        ></button>
+        >
+        </button>
         @if (isDesktop()) {
           @for (ancestor of ancestors(block); track ancestor.id) {
-            <span class="division-ancestor" (click)="$event.stopPropagation()">
+            <span class="division-ancestor">
               <button
                 type="button"
                 class="division-ancestor-title"
@@ -47,7 +46,6 @@
     <!-- Timeline Division Data -->
     @if (!isCollapsed()[block.id]) {
       <div class="division-data">
-
         <!-- Timeline Division Card (Name, Duration, Image) -->
         <div class="division-card">
           <div class="division-properties">
@@ -87,7 +85,6 @@
             [description]="descriptions()?.[block.id] ?? null"
           />
         }
-
       </div>
 
       <!-- Subdivisions -->
@@ -104,9 +101,7 @@
           <app-division-group [group]="block.subBlocks" [direction]="direction()" />
         </div>
       }
-
     }
-
   </div>
 
   <!-- Timeline Division End Time -->

@@ -1,8 +1,8 @@
-import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
 import { Observable, of, map, catchError, shareReplay } from 'rxjs';
-import { DivisionType } from '../constants/timeline-structure/division-type.enum';
 import { DIVISION_TYPE_NAME } from '../constants/timeline-structure/division-type-name';
+import { DivisionType } from '../constants/timeline-structure/division-type.enum';
 import { DescriptionList } from '../types/description.types';
 
 const DATA_URL_BASE = 'data';

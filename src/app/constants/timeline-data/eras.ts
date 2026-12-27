@@ -1,6 +1,6 @@
 import { DivisionType } from '../timeline-structure/division-type.enum';
-import { TimelineDivision } from '../../types/timeline-division.interface';
 import * as Period from './periods';
+import { TimelineDivision } from '../../types/timeline-division.interface';
 
 export const Eoarchean: TimelineDivision = {
   type: DivisionType.era,
@@ -64,8 +64,12 @@ export const Paleozoic: TimelineDivision = {
   start: Neoproterozoic.end,
   end: 251.902,
   subdivisions: [
-    Period.Cambrian, Period.Ordovician, Period.Silurian,
-    Period.Devonian, Period.Carboniferous, Period.Permian
+    Period.Cambrian,
+    Period.Ordovician,
+    Period.Silurian,
+    Period.Devonian,
+    Period.Carboniferous,
+    Period.Permian
   ]
 };
 

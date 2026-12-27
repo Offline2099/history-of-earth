@@ -1,11 +1,11 @@
 import { Service } from '@angular/core';
-import { TimelineDirection } from '../constants/timeline-structure/timeline-direction.enum';
-import { TIMELINE } from '../constants/timeline-data/timeline';
 import { HAS_NO_IMAGE } from '../constants/timeline-data/has-no-image';
-import { DivisionType } from '../constants/timeline-structure/division-type.enum';
+import { TIMELINE } from '../constants/timeline-data/timeline';
 import { DIVISION_TYPE_NAME } from '../constants/timeline-structure/division-type-name';
-import { TimelineDivision } from '../types/timeline-division.interface';
+import { DivisionType } from '../constants/timeline-structure/division-type.enum';
+import { TimelineDirection } from '../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../types/timeline-block.interface';
+import { TimelineDivision } from '../types/timeline-division.interface';
 
 const CENOZOIC_ID = 'cenozoic';
 const HOLOCENE_NAME = 'Holocene';

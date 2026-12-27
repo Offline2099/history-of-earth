@@ -29,7 +29,7 @@
                 <strong>{{ element.text }}</strong>
               }
               @case (ElementType.time) {
-                <span app-time-point [direction]="direction()" [point]="element"></span>
+                <app-time-point [direction]="direction()" [point]="element" />
               }
             }
           }

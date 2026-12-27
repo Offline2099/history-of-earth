@@ -1,21 +1,28 @@
-import { Component, computed, inject, input, model, linkedSignal } from '@angular/core';
-import { NgClass } from '@angular/common';
-import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  linkedSignal
+} from '@angular/core';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
+import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
-import { TimelineBuilderService } from '../../../services/timeline-builder.service';
-import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
-import { TimelineLinkService } from '../../../services/timeline-link.service';
 import { DescriptionService } from '../../../services/description.service';
 import { ScreenService } from '../../../services/screen.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
+import { TimelineLinkService } from '../../../services/timeline-link.service';
+import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
 
 @Component({
   selector: 'app-panel-block-group',
-  imports: [NgClass],
+  imports: [],
   templateUrl: './panel-block-group.component.html',
   styleUrl: './panel-block-group.component.scss'
 })
-export class PanelBlockGroupComponent {
+export class PanelBlockGroupComponent implements AfterViewInit {
 
   readonly DivisionType = DivisionType;
 

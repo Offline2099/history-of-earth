@@ -1,20 +1,30 @@
 import {
-  Component, Injector, inject, runInInjectionContext, afterNextRender,
-  ElementRef, viewChild, signal, input, computed, effect, DOCUMENT
+  Component,
+  Injector,
+  inject,
+  runInInjectionContext,
+  afterNextRender,
+  ElementRef,
+  viewChild,
+  signal,
+  input,
+  computed,
+  effect,
+  DOCUMENT
 } from '@angular/core';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
-import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { DescriptionElement } from '../../../types/description.types';
+import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
-import { TimelineBuilderService } from '../../../services/timeline-builder.service';
 import { ScreenService } from '../../../services/screen.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
 import { TooltipService } from '../../../services/tooltip.service';
 
 // Height of the connector curve in the tooltip, in svg user units.
 const CONNECTOR_HEIGHT = 72;
 
 @Component({
-  selector: '[app-time-point]',
+  selector: 'app-time-point',
   host: {
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
@@ -46,9 +56,7 @@ export class TimePointComponent {
   markerStart = computed(() => this.timeMarkerStart(this.point()));
   markerLength = computed(() => this.timeMarkerLength(this.point()));
 
-  isMarkerWithinParent = computed(() =>
-    !this.markerSpansOutsideParent(this.block(), this.point())
-  );
+  isMarkerWithinParent = computed(() => !this.markerSpansOutsideParent(this.block(), this.point()));
 
   constructor() {
     // The tooltip is an overlay, but it is rendered inside the description text,
@@ -95,7 +103,7 @@ export class TimePointComponent {
   }
 
   timeMarkerLength(point: DescriptionElement): number | undefined {
-    if (point.end === undefined || point.start === undefined) return undefined
+    if (point.end === undefined || point.start === undefined) return undefined;
     return point.end - point.start;
   }
 

@@ -1,9 +1,9 @@
-import { Service, Signal, inject, computed } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { Service, Signal, inject, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { Screen } from '../constants/screen/screen.enum';
 import { BREAKPOINTS } from '../constants/screen/breakpoints';
+import { Screen } from '../constants/screen/screen.enum';
 
 @Service()
 export class ScreenService {

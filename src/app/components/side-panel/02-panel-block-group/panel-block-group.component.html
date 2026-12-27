@@ -1,13 +1,10 @@
 @for (block of blocks(); track block.id) {
   <div
     class="side-panel-block type-{{ block.typeId }} background-{{ block.id }}"
-    [ngClass]="{
-      'collapsed': isCollapsed()[block.id],
-      'no-subdivisions': block.subBlocks.length === 0
-    }"
+    [class.collapsed]="isCollapsed()[block.id]"
+    [class.no-subdivisions]="block.subBlocks.length === 0"
   >
     <div class="side-panel-division">
-
       <!-- Division Link -->
       <button
         type="button"
@@ -56,6 +53,5 @@
         />
       </div>
     }
-
   </div>
 }

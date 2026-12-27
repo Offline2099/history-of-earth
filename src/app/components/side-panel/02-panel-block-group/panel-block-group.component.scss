@@ -19,7 +19,7 @@ $side-panel-block-border-radius: 4px;
   flex-wrap: wrap;
   padding: 5px 8px 5px 7px;
   border-radius: $side-panel-block-border-radius;
-  letter-spacing: 0.02em;
+  letter-spacing: .02em;
   text-shadow: 1px 1px $shadow-darker;
   &:before {
     z-index: -1;
@@ -107,7 +107,7 @@ $side-panel-block-border-radius: 4px;
       color: $text-bright;
     }
   }
-} 
+}
 
 .side-panel-block.no-subdivisions:not(.type-eon) {
   .division-name {

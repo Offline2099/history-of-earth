@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { INTRO_TEXT } from './constants/intro-text';
 import { FOOTER_NOTES } from './constants/footer-notes';
+import { INTRO_TEXT } from './constants/intro-text';
 import { SidePanelComponent } from './components/side-panel/01-side-panel/side-panel.component';
 import { TimelineBuilderService } from './services/timeline-builder.service';
 

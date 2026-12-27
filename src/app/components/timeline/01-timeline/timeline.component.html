@@ -15,12 +15,7 @@
 </div>
 
 <!-- Timeline -->
-<div
-  class="timeline-wrapper"
-  [ngClass]="{
-    'fading-in': isAnimated()
-  }"
->
+<div class="timeline-wrapper" [class.fading-in]="isAnimated()">
   <div class="image-wrapper">
     <img
       [src]="isInverse() ? 'img/timeline/timeline-end.webp' : 'img/timeline/timeline-start.webp'"

@@ -1,19 +1,19 @@
-import { Component, Signal, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { AfterViewInit, Component, Signal, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap, of } from 'rxjs';
-import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionType } from '../../../constants/timeline-structure/division-type.enum';
-import { TimelineBlock } from '../../../types/timeline-block.interface';
+import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DescriptionList } from '../../../types/description.types';
+import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { DescriptionComponent } from '../03-description/description.component';
 import { TimeScaleComponent } from '../04-time-scale/time-scale.component';
-import { TimelineBuilderService } from '../../../services/timeline-builder.service';
-import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
-import { TimelineLinkService } from '../../../services/timeline-link.service';
-import { TimelineStateService } from '../../../services/timeline-state.service';
 import { DescriptionService } from '../../../services/description.service';
 import { ScreenService } from '../../../services/screen.service';
+import { TimelineBuilderService } from '../../../services/timeline-builder.service';
+import { TimelineLinkService } from '../../../services/timeline-link.service';
+import { TimelineNavigatorService } from '../../../services/timeline-navigator.service';
+import { TimelineStateService } from '../../../services/timeline-state.service';
 
 @Component({
   selector: 'app-division-group',
@@ -21,7 +21,7 @@ import { ScreenService } from '../../../services/screen.service';
   templateUrl: './division-group.component.html',
   styleUrl: './division-group.component.scss'
 })
-export class DivisionGroupComponent {
+export class DivisionGroupComponent implements AfterViewInit {
 
   readonly DivisionType = DivisionType;
 
@@ -74,11 +74,15 @@ export class DivisionGroupComponent {
   // direction the divisions are rendered in reverse order, so the boundary
   // above a division is its end and the boundary below it is its start.
   leadingBoundaryText(block: TimelineBlock): string {
-    return this.direction() === TimelineDirection.inverse ? block.boundary.end : block.boundary.start;
+    return this.direction() === TimelineDirection.inverse
+      ? block.boundary.end
+      : block.boundary.start;
   }
 
   trailingBoundaryText(block: TimelineBlock): string {
-    return this.direction() === TimelineDirection.inverse ? block.boundary.start : block.boundary.end;
+    return this.direction() === TimelineDirection.inverse
+      ? block.boundary.start
+      : block.boundary.end;
   }
 
   toggleLabel(block: TimelineBlock): string {

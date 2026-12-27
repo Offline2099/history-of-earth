@@ -30,7 +30,7 @@
     font-family: 'Inconsolata', monospace;
     font-weight: 500;
     font-size: 20px;
-    letter-spacing: 0.02em;
+    letter-spacing: .02em;
     text-shadow: 1px 1px $shadow-dark;
     white-space: nowrap;
     @include tablet {
@@ -131,7 +131,14 @@
   padding: 10px 45px 10px 50px;
   text-align: center;
   font-weight: 300;
-  clip-path: polygon(0% 0%, calc(100% - 30px) 0%, 100% 50%, calc(100% - 30px) 100%, 0% 100%, 30px 50%);
+  clip-path: polygon(
+    0% 0%,
+    calc(100% - 30px) 0%,
+    100% 50%,
+    calc(100% - 30px) 100%,
+    0% 100%,
+    30px 50%
+  );
   transition: .3s;
   cursor: default;
   &:first-of-type {
@@ -292,7 +299,7 @@
   color: $accent-lighter;
   text-align: center;
   font-size: 18px;
-  letter-spacing: 0.02em;
+  letter-spacing: .02em;
   text-shadow: 1px 1px $shadow-dark;
   @include tablet {
     font-size: 16px;
@@ -395,7 +402,7 @@
   }
   @include desktop-small {
     margin-bottom: 15px;
-  }  
+  }
   @include tablet {
     width: min(735px, 100% - 30px);
   }

@@ -1,6 +1,6 @@
 import { DivisionType } from '../timeline-structure/division-type.enum';
-import { TimelineDivision } from '../../types/timeline-division.interface';
 import * as Epoch from './epochs';
+import { TimelineDivision } from '../../types/timeline-division.interface';
 
 export const Siderian: TimelineDivision = {
   type: DivisionType.period,

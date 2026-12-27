@@ -16,7 +16,12 @@
 </button>
 
 <!-- Panel -->
-<div class="side-panel" [id]="panelId" [class.panel-open]="isPanelOpen" [attr.inert]="isPanelOpen ? null : ''">
+<div
+  class="side-panel"
+  [id]="panelId"
+  [class.panel-open]="isPanelOpen"
+  [attr.inert]="isPanelOpen ? null : ''"
+>
   <header class="side-panel-header">Quick Navigation</header>
   <app-panel-block-group
     [group]="timeline()"
@@ -27,5 +32,11 @@
 
 <!-- Backdrop -->
 @if (isPanelOpen) {
-  <button type="button" class="backdrop" aria-label="Close quick navigation" (click)="togglePanel()"></button>
+  <button
+    type="button"
+    class="backdrop"
+    aria-label="Close quick navigation"
+    (click)="togglePanel()"
+  >
+  </button>
 }

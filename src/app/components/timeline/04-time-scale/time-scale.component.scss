@@ -87,7 +87,6 @@ $marker-color: color.adjust($border-accent-dark, $lightness: 25%);
     &:not(:first-of-type) {
       border-left: none;
     }
-    
   }
   :host:not(.reversed):not(.inside-block) & {
     &:first-of-type {
@@ -187,8 +186,10 @@ $marker-color: color.adjust($border-accent-dark, $lightness: 25%);
   height: 25px;
   background: repeating-linear-gradient(
     -45deg,
-    $bg-dark 0, $bg-dark 10px,
-    $bg-medium 11px, $bg-medium 12px
+    $bg-dark 0,
+    $bg-dark 10px,
+    $bg-medium 11px,
+    $bg-medium 12px
   );
   :host.inside-tooltip & {
     background: transparent;

@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { NgClass } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { DivisionGroupComponent } from '../02-division-group/division-group.component';
@@ -22,7 +21,7 @@ const DIRECTION_BUTTONS = [
 
 @Component({
   selector: 'app-timeline',
-  imports: [NgClass, TimeScaleComponent, DivisionGroupComponent],
+  imports: [TimeScaleComponent, DivisionGroupComponent],
   templateUrl: './timeline.component.html',
   styleUrl: './timeline.component.scss'
 })

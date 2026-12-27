@@ -1,5 +1,5 @@
-import { Component, inject, input, computed } from '@angular/core';
 import { NgStyle } from '@angular/common';
+import { Component, inject, input, computed } from '@angular/core';
 import { TimelineDirection } from '../../../constants/timeline-structure/timeline-direction.enum';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { TimelineBuilderService } from '../../../services/timeline-builder.service';
@@ -56,9 +56,10 @@ export class TimeScaleComponent {
 
   tickMarks = computed(() => this.constructTickMarks(this.direction(), this.scaleRange()));
 
-  marker = computed<Marker>(() =>
-    ({ start: this.timeMarkerStart(), length: this.timeMarkerLength() })
-  );
+  marker = computed<Marker>(() => ({
+    start: this.timeMarkerStart(),
+    length: this.timeMarkerLength()
+  }));
   markerPosition = computed(() =>
     this.calculateMarkerPosition(this.direction(), this.marker(), this.scaleRange())
   );

@@ -1,5 +1,5 @@
-import { Component, inject, input } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
+import { Component, inject, input } from '@angular/core';
 import { TimelineBlock } from '../../../types/timeline-block.interface';
 import { PanelBlockGroupComponent } from '../02-panel-block-group/panel-block-group.component';
 import { TimelineStateService } from '../../../services/timeline-state.service';
@@ -24,7 +24,7 @@ export class SidePanelComponent {
   readonly panelId = 'quick-navigation';
 
   onScroll(): void {
-    const [_, y] = this.scroller.getScrollPosition();
+    const [, y] = this.scroller.getScrollPosition();
     this.verticalOffset = y;
   }
 
